@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between Floors — Nikhil Krishna</title>
+<meta name="claude:search" content="An interactive design portfolio set inside a warm, copper-lit elevator. Visitors hover the resume in its wall holder, click it to watch a hand pick it up and open it, scroll to ride the lift down as passing lights flicker, hear the doors chime open onto a round white exhibition room, and walk a glossy-floored walkway through three sunlit sandstone halls under gridded skylights, open any framed work to fly up close and read its brief, idea and result in a side panel, browse the collection, about and contact panels, and use the call, mail and LinkedIn buttons. It feels like a sticker-covered retro lift lobby, a playful personal website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Archivo+Black&family=DotGothic16&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, tactile, confident — a designer's lift you can touch.
+   IDEA: the portfolio is an elevator cabin; every object in it works.
+   PICTURE: the photographed cabin fills the screen; hotspots sit on its real objects.
+   COLOUR and TYPE: copper dark #120905, paper #f1e4cf, signal orange #ff7a2a; Archivo Black + Archivo, DotGothic16 for the LED.
+   LAYOUT: full-bleed stage (cover), pans sideways on portrait screens; resume opens as a centred sheet. */
+:root{color-scheme:dark;--bg:#120905;--paper:#f1e4cf;--ink:#1f140d;--hot:#ff7a2a;--k:1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.view{position:fixed;inset:0;overflow:hidden}
+.view.pan{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.view.pan::-webkit-scrollbar{display:none}
+.stage{position:absolute;left:0;top:0;transition:filter .5s;transform-origin:49.7% 59%;scale:var(--zoom,1);translate:var(--sx,0px) var(--sy,0px)}
+.stage>.bg{position:absolute;inset:0;background:url(elevator-v4.jpg) center/100% 100% no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1670 941' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H1670V941H0Z M503 106H1158V941H503Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1670 941' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H1670V941H0Z M503 106H1158V941H503Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.view{z-index:2}
+.stage.dim{filter:brightness(.35) blur(3px) saturate(.8)}
+.stage.moving{animation:sway .52s ease-in-out infinite}
+@keyframes sway{0%,100%{translate:0 0}50%{translate:0 calc(var(--k)*2px)}}
+#track{height:540vh}
+.fscene.room3{background:#7d7974 url(pg-room.jpg) 50% 58%/cover}
+.fscene.room3::before,.fscene.room3::after,.fscene.room3 .fs-in{display:none}
+.pg{position:fixed;inset:0;z-index:7;background:#0c0b0a;visibility:hidden;overflow:hidden}
+.pg.on{visibility:visible}
+.pgi{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;max-width:none;user-select:none;pointer-events:none}
+.pg-vf{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,#16130f 0,#050504 72%)}
+.pg-win{position:absolute;left:0;top:0;border-radius:7%/9.5%;overflow:hidden;background:#000;opacity:0;--gl:1;will-change:transform,width,height;box-shadow:0 0 0 1px rgba(28,25,21,.8),0 0 60px 20px rgba(0,0,0,.75)}
+.pg-win{--dip:0}
+.pg-win .pg-dip{position:absolute;inset:0;z-index:1;background:#000;opacity:var(--dip);pointer-events:none}
+.pg-win::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--gl);background:linear-gradient(160deg,rgba(150,150,150,.55),rgba(40,40,40,.4) 45%,rgba(10,10,10,.6))}
+.pg-win::selection{background:none}
+.pg-win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.08) contrast(1.04);will-change:transform}
+.pg-win::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 calc(var(--ws,800px)*.07) calc(var(--ws,800px)*.03) rgba(0,0,0,.92),inset 0 0 calc(var(--ws,800px)*.16) rgba(0,0,0,.45);background:radial-gradient(ellipse at 38% 30%,rgba(255,236,200,.13),transparent 55%)}
+.pg-cap{position:absolute;left:50%;bottom:max(14px,calc((100vh - min(84vw,112vh,(100vh - 120px)*4/3)*.75)/2 - 40px));translate:-50% 0;display:flex;gap:14px;align-items:baseline;font:500 13px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.06em;color:#cfc6b8;white-space:nowrap}
+.pg-cap b{font-weight:600;color:#f3ece1;font-variant-numeric:tabular-nums}
+.pg-flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.pg-back{position:absolute;top:16px;left:18px;font:600 14px/1 Archivo,sans-serif;color:#f3ece1;background:rgba(20,18,16,.6);border:1px solid rgba(243,236,225,.35);border-radius:99px;padding:11px 16px;cursor:pointer;opacity:0;transition:opacity .4s}
+.pg.on .pg-back{opacity:1}
+.pg-back:hover{background:#ff7a2a;border-color:#ff7a2a;color:#1f140d}
+.pg-hint{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:6;font:700 15px/1 Archivo,sans-serif;color:#f3ece1;background:rgba(20,10,4,.55);padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
+.pg-hint.on{opacity:1}
+.gal-hint{background:rgba(28,25,21,.82);z-index:9}
+
+.cut{position:fixed;inset:0;background:#140a05;opacity:0;pointer-events:none;z-index:30}
+.hs{position:absolute;display:block;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* resume card */
+.card{z-index:3;transition:transform .45s cubic-bezier(.2,.9,.25,1.25),filter .45s;transform-origin:50% 100%}
+.card .face{position:absolute;inset:0;background-image:url(elevator-v4.jpg)}
+.card:hover,.card:focus-visible{transform:translateY(-9%) rotate(-2.5deg) scale(1.05);filter:drop-shadow(0 calc(var(--k)*18px) calc(var(--k)*18px) rgba(0,0,0,.55)) brightness(1.08)}
+.card.nudge{animation:nudge 1.1s ease-in-out 2}
+@keyframes nudge{0%,100%{transform:none}30%{transform:translateY(-5%) rotate(-1.5deg)}60%{transform:translateY(-1%)}}
+.tag{position:absolute;left:96%;top:2%;white-space:nowrap;font:calc(var(--k)*15px)/1 'Archivo Black',sans-serif;background:var(--paper);color:var(--ink);padding:.55em .8em;border-radius:99px;transform:rotate(6deg) scale(.6);opacity:0;transition:.35s cubic-bezier(.2,.9,.25,1.4);pointer-events:none;box-shadow:0 4px 0 #0006}
+.card:hover .tag,.card:focus-visible .tag{opacity:1;transform:rotate(6deg) scale(1)}
+/* my sticker on the door: it peels up on hover and opens the About sheet */
+.stk{z-index:3;transition:transform .45s cubic-bezier(.2,.9,.25,1.25),filter .45s,opacity .25s;transform-origin:50% 90%}
+.stk .face{position:absolute;inset:0;background-image:url(elevator-v4.jpg)}
+.stk:hover,.stk:focus-visible{transform:translateY(-5%) rotate(3deg) scale(1.06);filter:drop-shadow(0 calc(var(--k)*18px) calc(var(--k)*18px) rgba(0,0,0,.55)) brightness(1.08)}
+.stk .tag{left:auto;right:84%;top:-2%;transform:rotate(-6deg) scale(.6)}
+.stk:hover .tag,.stk:focus-visible .tag{opacity:1;transform:rotate(-6deg) scale(1)}
+.stk.off{opacity:0;pointer-events:none}
+.abody{padding:28px clamp(22px,5vw,52px) 44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:clamp(20px,4vw,44px)}
+.abody h3{font:16px/1.2 'Archivo Black',sans-serif;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.abody .big{font:600 clamp(19px,2.4vw,23px)/1.45 Archivo,sans-serif;margin:0 0 14px}
+.abody p{margin:0 0 12px}
+.abody section{margin-bottom:26px}
+.abody ul{margin:0;padding:0;list-style:none}
+.abody li{margin:0 0 6px}
+@media(max-width:640px){.abody{grid-template-columns:minmax(0,1fr)}}
+
+/* contact buttons */
+.cbtn{border-radius:50%;z-index:2;transition:transform .2s,box-shadow .3s}
+.cbtn:hover,.cbtn:focus-visible{box-shadow:0 0 0 calc(var(--k)*3px) #ffb06a,0 0 calc(var(--k)*28px) calc(var(--k)*6px) rgba(255,122,42,.75),inset 0 0 calc(var(--k)*16px) rgba(255,150,60,.6)}
+.cbtn:active{transform:scale(.9)}
+.tip{position:absolute;bottom:125%;left:50%;transform:translate(-50%,6px);white-space:nowrap;font:500 13px/1 Archivo,sans-serif;background:#1b0f08;color:var(--paper);border:1px solid #ff7a2a66;padding:8px 11px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s}
+.cbtn:hover .tip,.cbtn:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.tip b{color:var(--hot);font-weight:700;margin-right:6px}
+
+/* floor buttons + LED */
+.floor{z-index:2;border-radius:calc(var(--k)*10px);transition:background .25s}
+.floor:hover,.floor:focus-visible{background:rgba(255,140,60,.12)}
+.ring{position:absolute;border-radius:50%;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s;box-shadow:0 0 0 calc(var(--k)*2.5px) #ffb06a,0 0 calc(var(--k)*20px) calc(var(--k)*4px) rgba(255,122,42,.8)}
+.ring.on{opacity:1}
+.ring.lit{opacity:1;background:radial-gradient(circle,rgba(255,180,100,.6),rgba(255,120,40,.22) 70%,transparent 72%);mix-blend-mode:screen}
+.led{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:calc(var(--k)*6px);background:radial-gradient(ellipse at 50% 40%,#3a1503,#1c0801 80%);font:calc(var(--k)*34px)/1 'DotGothic16',monospace;color:#ffa449;text-shadow:0 0 calc(var(--k)*6px) #ff7a2a,0 0 calc(var(--k)*14px) #ff5a0a;transform:rotate(-4deg)}
+.led i{font-style:normal;font-size:.9em;transition:opacity .2s}
+</style>
+
+<style>
+/* doors and passing light */
+.doorway{position:absolute;overflow:hidden;z-index:1;pointer-events:none}
+.doorway.live{pointer-events:auto}
+.fscene{position:absolute;inset:0;display:none;place-items:center;overflow:hidden;text-align:center;color:#f3ece1;padding:calc(var(--k)*40px);z-index:1;
+  background:radial-gradient(ellipse 80% 34% at 50% 0%,rgba(255,206,140,.72),transparent 72%),radial-gradient(circle at 10% 36%,rgba(255,196,120,.7),transparent 11%),radial-gradient(circle at 90% 36%,rgba(255,196,120,.7),transparent 11%),radial-gradient(ellipse 24% 30% at 10% 42%,rgba(255,150,70,.25),transparent 70%),radial-gradient(ellipse 24% 30% at 90% 42%,rgba(255,150,70,.25),transparent 70%),linear-gradient(#83411f,#55280f 52%,#3a1a0a 56%,#2a1207 63%,#1b0b04 63.2%)}
+.fscene.on{display:grid}
+.fscene::before{content:'';position:absolute;left:-60%;right:-60%;bottom:0;height:37%;background:repeating-conic-gradient(#d4ae84 0 25%,#4a2410 0 50%) 0 0/calc(var(--k)*90px) calc(var(--k)*90px);transform:perspective(calc(var(--k)*260px)) rotateX(58deg);transform-origin:50% 100%}
+.fscene::after{content:'';position:absolute;left:0;right:0;bottom:0;height:37%;background:linear-gradient(rgba(20,8,3,.82),rgba(40,16,6,.35) 55%,rgba(255,160,80,.1))}
+.fs-in{position:relative;z-index:1;margin-top:-14%;opacity:var(--so,0);translate:0 calc((1 - var(--so,0))*var(--k)*30px)}
+.fs-num{font:calc(var(--k)*140px)/.8 'Archivo Black',sans-serif;color:transparent;-webkit-text-stroke:calc(var(--k)*2.5px) rgba(255,176,106,.6)}
+.fs-in h3{margin:calc(var(--k)*14px) 0 calc(var(--k)*4px);font:calc(var(--k)*42px)/1.02 'Archivo Black',sans-serif;text-wrap:balance}
+.fs-sub{font:500 calc(var(--k)*17px)/1.3 Archivo,sans-serif;color:#ffcf9e;margin:0 0 calc(var(--k)*16px)}
+.fs-note{font:calc(var(--k)*16px)/1.45 Archivo,sans-serif;color:#f1e4cfd0;max-width:22em;margin:0 auto calc(var(--k)*20px)}
+.fs-acts{display:flex;gap:calc(var(--k)*10px);justify-content:center;flex-wrap:wrap}
+.fs-acts button{font:700 calc(var(--k)*16px)/1 Archivo,sans-serif;padding:calc(var(--k)*14px) calc(var(--k)*20px);border-radius:99px;border:2px solid #f3ece1;background:#f3ece1;color:#1f140d;cursor:pointer}
+.fs-acts button.ghost{background:transparent;color:#f3ece1}
+.fs-acts button:hover{background:#ff7a2a;border-color:#ff7a2a;color:#1f140d}
+body.pan .fs-in h3{font-size:calc(var(--k)*30px)}body.pan .fs-num{font-size:calc(var(--k)*96px)}
+.door{position:absolute;top:0;height:100%;background-image:url(elevator-v4.jpg);will-change:transform;z-index:2}
+.door.l{left:0}.door.r{right:0}
+.door::after{content:'';position:absolute;top:0;bottom:0;width:22%;opacity:var(--o,0)}
+.door.l::after{right:0;background:linear-gradient(to left,rgba(0,0,0,.6),transparent)}
+.door.r::after{left:0;background:linear-gradient(to right,rgba(0,0,0,.6),transparent)}
+.fx{position:absolute;pointer-events:none;z-index:4}
+.win{overflow:hidden;mix-blend-mode:screen;opacity:0;border-radius:calc(var(--k)*120px) 0 0 calc(var(--k)*110px)}
+.win::before{content:'';position:absolute;left:0;right:0;top:-60%;height:220%;translate:0 var(--wy,0px);
+  background:repeating-linear-gradient(180deg,transparent 0 calc(var(--k)*80px),rgba(255,214,150,.95) calc(var(--k)*112px),rgba(255,140,60,.55) calc(var(--k)*130px),transparent calc(var(--k)*168px) calc(var(--k)*260px))}
+.sweep{left:0;width:100%;height:45%;top:0;mix-blend-mode:screen;opacity:0;background:linear-gradient(to left,rgba(255,176,100,.6),rgba(255,150,80,.2) 45%,transparent 85%);-webkit-mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
+.ceil{mix-blend-mode:screen;opacity:0;background:radial-gradient(ellipse 60% 80% at 50% 20%,rgba(255,226,180,.85),transparent 75%)}
+.spill{mix-blend-mode:screen;opacity:0;background:radial-gradient(ellipse 50% 70% at 50% 100%,rgba(245,244,238,.55),transparent 72%)}
+.flick{inset:0;background:#000;opacity:0;z-index:5}
+
+/* the exhibition room (3D, built in CSS) */
+.gal{position:fixed;inset:0;z-index:0;overflow:hidden;background:#b9b8b4;visibility:hidden;transition:filter .5s}
+body.modal .gal{filter:brightness(.4) blur(3px)}
+.gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gal.flat{background:radial-gradient(ellipse at 50% 30%,#fff7ea,#e6d7bf 60%,#b8a68b)}
+.hit{position:fixed;z-index:3;display:none;cursor:pointer;border-radius:2px}
+.hit.on{display:block}
+.hit:focus-visible{outline:3px solid #8a3c12;outline-offset:6px}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 46%,transparent 58%,rgba(80,56,30,.3))}
+.brand,.mnav,.map,.pill,.hero{opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
+.brand.on,.mnav.on,.map.on,.pill.on{opacity:1;pointer-events:auto}
+.brand{position:fixed;top:20px;left:22px;z-index:8;font:500 19px/1 'Inter Tight',Archivo,sans-serif;color:#231d17;letter-spacing:-.01em;text-shadow:0 0 18px #fff8}
+.mnav{position:fixed;top:14px;right:70px;z-index:22;display:flex;gap:2px;padding:4px;border-radius:4px;background:rgba(243,236,225,.95);box-shadow:0 6px 20px rgba(60,40,20,.12);max-width:calc(100vw - 84px);overflow-x:auto;scrollbar-width:none}
+.mnav button{border:0;background:none;color:#231d17;font:500 14px/1 'Inter Tight',Archivo,sans-serif;padding:0 11px;min-height:36px;cursor:pointer;white-space:nowrap;position:relative}
+.mnav button::after{content:'';position:absolute;left:11px;right:11px;bottom:5px;height:1.5px;background:#231d17;transform:scaleX(0);transition:transform .3s}
+.mnav button.on::after,.mnav button:hover::after{transform:scaleX(1)}
+.map{position:fixed;top:62px;right:70px;z-index:8;width:232px;padding:8px 10px 4px;border-radius:4px;background:rgba(243,236,225,.95);color:#231d17;box-shadow:0 6px 20px rgba(60,40,20,.12)}
+.map svg{display:block;width:212px;height:80px;overflow:visible}
+.map .md{fill:#2b2620;cursor:pointer}.map .md.on{fill:#c8682c;r:4.6}
+.mrow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2b26201f;margin-top:4px}
+.mrow button{border:0;background:none;color:#231d17;font:500 13px/1 'Inter Tight',Archivo,sans-serif;min-height:36px;padding:0 2px;cursor:pointer}
+.mrow button:hover{color:#c8682c}
+.mrow span{font:12px/1 'Inter Tight',Archivo,sans-serif;color:#7a6f62}
+.pill{position:fixed;left:18px;bottom:18px;z-index:8;display:flex;align-items:center;gap:14px;min-height:48px;padding:0 18px;border:0;border-radius:4px;background:rgba(243,236,225,.96);color:#231d17;font:500 16px/1 'Inter Tight',Archivo,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(60,40,20,.14)}
+.pill span:last-child{transition:transform .3s}.pill:hover span:last-child{transform:translateX(4px)}
+.pill.hide,body.pan-open .pill{opacity:0;pointer-events:none;transform:translateY(10px)}
+.hero{position:fixed;left:18px;bottom:18px;z-index:9;width:min(440px,calc(100vw - 36px));padding:26px 26px 24px;border-radius:4px;background:rgba(243,236,225,.97);color:#231d17;box-shadow:0 14px 40px rgba(60,40,20,.16);transform:translateY(16px)}
+.hero.on.show{opacity:1;pointer-events:auto;transform:none}
+.hero h1{margin:0 0 12px;font:500 clamp(28px,3.2vw,38px)/1.08 'Inter Tight',Archivo,sans-serif;letter-spacing:-.015em}
+.hero p{margin:0 0 20px;font:16px/1.45 'Inter Tight',Archivo,sans-serif;color:#3a3129}
+.hero button{min-height:46px;padding:0 20px;border:0;border-radius:3px;background:#1c1915;color:#f3ece1;font:500 15px/1 'Inter Tight',Archivo,sans-serif;cursor:pointer}
+.hero button:hover{background:#c8682c}
+body.pan-open .map,body.pan-open .hero{opacity:0;pointer-events:none}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(500px,44vw);z-index:20;background:#f3ece1;color:#231d17;overflow:auto;overscroll-behavior:contain;transform:translateX(102%);visibility:hidden;transition:transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .8s;font-family:'Inter Tight',Archivo,sans-serif}
+.panel.open{transform:none;visibility:visible;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.px{position:fixed;top:18px;right:calc(min(500px,44vw) + 14px);width:44px;height:44px;border-radius:50%;border:0;background:#1c1915;color:#f3ece1;font:22px/1 Archivo,sans-serif;cursor:pointer;z-index:21;opacity:0;pointer-events:none;transition:opacity .4s}
+body.pan-open .px{opacity:1;pointer-events:auto}
+.px:hover{background:#c8682c}
+.pin{padding:70px clamp(22px,3.2vw,44px) 44px}
+.pimg{display:none;width:100%;height:auto;max-height:60vh;object-fit:contain;margin:0 0 22px}
+.pk{font-size:13px;color:#7a6f62;margin-bottom:10px}
+.panel h2{margin:0 0 16px;font:500 clamp(34px,3.4vw,46px)/1.02 'Inter Tight',Archivo,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.panel .lead{font-size:18px;line-height:1.45;margin:0 0 26px}
+.panel h4{margin:24px 0 6px;font:600 15px/1.2 'Inter Tight',Archivo,sans-serif}
+.panel p{margin:0;font-size:15.5px;line-height:1.55;color:#3a3129}
+.panel dl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:30px 0 26px;border-top:1px solid #231d1722}
+.panel dt,.panel dd{margin:0;padding:11px 0;border-bottom:1px solid #231d1722;font-size:14.5px}
+.panel dt{color:#7a6f62}.panel dd{text-align:right;overflow-wrap:anywhere}
+.panel dd a{color:#231d17;text-decoration-color:#c8682c;text-underline-offset:3px}
+.panel .go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:0;border-radius:3px;background:#1c1915;color:#f3ece1;text-decoration:none;font:500 15px/1 'Inter Tight',Archivo,sans-serif;cursor:pointer}
+.panel .go:hover{background:#c8682c}
+.panel .gap{height:26px}
+.pnav{display:flex;justify-content:space-between;margin-top:30px;padding-top:14px;border-top:1px solid #231d1722}
+.pnav button{border:0;background:none;color:#231d17;font:500 14px/1 'Inter Tight',Archivo,sans-serif;min-height:44px;cursor:pointer}
+.pnav button:hover{color:#c8682c}
+.panel .smp{margin-top:14px;font-size:12.5px;color:#8a7e70}
+.panel .smp:empty{display:none}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.citem{display:block;text-align:left;border:0;background:none;padding:0;color:#231d17;cursor:pointer;font-family:inherit}
+.citem img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#ece3d5;margin-bottom:8px;transition:transform .3s}
+.citem:hover img{transform:translateY(-3px)}
+.citem b{display:block;font-weight:600;font-size:15px}.citem span{font-size:13px;color:#7a6f62}
+.cbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.panel .go.ghost{background:transparent;color:#1c1915;box-shadow:inset 0 0 0 1px #1c191540}
+.panel .go.ghost:hover{background:#1c1915;color:#f3ece1}
+.citem.arr{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px;border-radius:6px;background:#ebe1d1;transition:box-shadow .2s,transform .2s}
+.citem.arr img{pointer-events:none}
+.citem.arr.drag{cursor:grabbing;transform:scale(1.04);box-shadow:0 16px 34px rgba(60,40,20,.28);z-index:2}
+.citem .num{position:absolute;z-index:1;top:12px;left:12px;background:#1c1915;color:#f3ece1;font:600 12px/1 'Inter Tight',Archivo,sans-serif;padding:6px 9px;border-radius:99px}
+.citem .mv{display:flex;gap:6px;margin-top:8px}
+.citem .mv button{flex:1;min-height:36px;border:0;border-radius:4px;background:#f8f3ea;color:#1c1915;font:600 14px/1 'Inter Tight',Archivo,sans-serif;cursor:pointer}
+.citem .mv button:hover{background:#fff}
+@media(max-width:760px){.panel{width:100vw}.px{right:14px}.pimg{display:block}.map{display:none}.brand{display:none}.mnav{right:68px;left:14px;max-width:none}}
+
+/* entry gate, sound and scroll hint */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(12,5,2,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .6s}
+.gate.gone{opacity:0;pointer-events:none}
+.gcard{background:var(--paper);color:var(--ink);border-radius:20px;padding:28px 26px 24px;max-width:430px;width:100%;box-shadow:0 30px 80px #0009;border:3px solid var(--ink)}
+.gcard .gk{margin:0 0 6px;font:15px/1 'Archivo Black',sans-serif;color:#b2470f}
+.gcard h1{margin:0 0 10px;font:32px/1.05 'Archivo Black',sans-serif;text-wrap:balance}
+.gcard p{margin:0 0 20px;color:#5b3d29}
+.gb{display:flex;gap:10px;flex-wrap:wrap}
+.gb button{flex:1 1 160px;min-height:48px;border-radius:99px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer}
+.gb .ghost{background:transparent;color:var(--ink)}
+.gb button:hover{background:var(--hot);color:var(--ink);border-color:var(--ink)}
+.snd{position:fixed;top:14px;right:14px;z-index:45;width:46px;height:46px;border-radius:50%;border:1px solid #ff7a2a88;background:#1b0f08d9;color:var(--paper);display:grid;place-items:center;cursor:pointer}
+.snd svg{width:22px;height:22px}.snd .w{transition:opacity .2s}.snd[aria-pressed=false] .w{opacity:0}.snd[aria-pressed=true] .x2{opacity:0}
+.shint{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 15px/1 Archivo,sans-serif;color:var(--paper);text-shadow:0 2px 10px #000;pointer-events:none;transition:opacity .4s}
+.shint span{width:24px;height:38px;border:2px solid var(--paper);border-radius:14px;position:relative}
+.shint span::after{content:'';position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--hot);animation:wheel 1.4s ease-in-out infinite}
+@keyframes wheel{0%{translate:0 0;opacity:1}80%{translate:0 12px;opacity:0}100%{opacity:0}}
+body.pan .shint{bottom:76px}
+</style>
+
+<div class="gal" id="gal" aria-label="Exhibition room"><div class="vig"></div></div>
+<a class="hit" id="hit" aria-label="Open project"></a>
+<div class="brand" id="brand">Nikhil Krishna</div>
+<nav class="mnav" id="mnav" aria-label="Museum"><button data-v="museum" class="on">Museum</button><button data-v="collection">Collection</button><button data-v="about">About</button><button data-v="contact">Contact</button><button data-v="lift">Lift ↑</button></nav>
+<div class="map" id="map"><svg id="mapSvg" viewBox="0 0 230 80" aria-hidden="true"></svg><div class="mrow"><button id="mPrev">Previous</button><span id="mapN"></span><button id="mNext">Next</button></div></div>
+<div class="hero" id="hero"><h1>Nikhil Krishna,<br>industrial designer</h1><p id="heroP">Five works in three sunlit halls. Walk in and open any of them.</p><button id="heroGo">Start the walk</button></div>
+<button class="pill" id="pill"><span id="pillT"></span><span aria-hidden="true">→</span></button>
+<button class="px" id="pX" aria-label="Close panel">×</button>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Details">
+  <div class="pin">
+    <div id="pWork">
+      <img class="pimg" id="pImg" alt="">
+      <div class="pk" id="pK"></div>
+      <h2 id="pTt"></h2>
+      <p class="lead" id="pL"></p>
+      <h4>The brief</h4><p id="pB"></p>
+      <h4>The idea</h4><p id="pI"></p>
+      <h4>The result</h4><p id="pR"></p>
+      <dl id="pDl"></dl>
+      <a class="go" id="pGo" target="_blank" rel="noopener">Open project file →</a>
+      <p class="smp" id="pS"></p>
+      <div class="pnav"><button id="pPrev">← Previous work</button><button id="pNext">Next work →</button></div>
+    </div>
+    <div id="pPage" hidden></div>
+  </div>
+</aside>
+
+<div class="view" id="view">
+  <div class="stage" id="stage" aria-label="Between Floors — an elevator portfolio">
+    <div class="bg"></div>
+    <button class="hs card" id="card" aria-label="Take the resume and open it"><span class="face"></span><span class="tag">Take one ↗</span></button>
+    <button class="hs stk" id="stk" aria-label="About me — read more about Nikhil"><span class="face"></span><span class="tag">About me ↗</span></button>
+    <div class="led" id="led" aria-live="polite"><b id="ledN">06</b><i id="ledA">↓</i></div>
+    <div class="doorway" id="doorway">
+      <div class="fscene" id="fscene"><div class="fs-in"><div class="fs-num" id="fsNum" aria-hidden="true"></div><h3 id="fsName"></h3><p class="fs-sub" id="fsSub"></p><p class="fs-note" id="fsNote"></p><div class="fs-acts" id="fsActs"></div></div></div>
+      <div class="door l" id="doorL"></div><div class="door r" id="doorR"></div>
+    </div>
+    <div class="fx ceil" id="ceil"></div>
+    <div class="fx win" id="win"></div>
+    <div class="fx sweep" id="sweep"></div>
+    <div class="fx spill" id="spill"></div>
+    <div class="fx flick" id="flick"></div>
+  </div>
+</div>
+
+<style>
+.carry{position:fixed;z-index:20;pointer-events:none;transform-origin:50% 50%}
+.carry .face{position:absolute;inset:0;background-image:url(elevator-v4.jpg);backface-visibility:hidden}
+.hand{position:absolute;left:18%;top:46%;width:74%;overflow:visible;transform-origin:50% 100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.hand .fingers,.hand .thumb{transform-box:fill-box}
+.hand .fingers{transform-origin:50% 100%}
+.hand .thumb{transform-origin:100% 100%}
+
+.dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;visibility:hidden}
+.dlg.open{visibility:visible}
+.scrim{position:absolute;inset:0;background:rgba(10,4,1,.45);opacity:0;transition:opacity .4s}
+.dlg.open .scrim{opacity:1}
+.sheet{position:relative;width:min(820px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px #0002;background-image:radial-gradient(#0000000b 1px,transparent 1.2px);background-size:5px 5px;overscroll-behavior:contain}
+.sheet .x{position:sticky;top:12px;float:right;margin:12px 12px -56px 0;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:24px/1 Archivo,sans-serif;cursor:pointer;z-index:2}
+.sheet .x:hover{background:var(--ink);color:var(--paper)}
+.rhead{padding:clamp(28px,5vw,48px) clamp(22px,5vw,52px) 22px;border-bottom:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.rhead h2{margin:0;font:clamp(44px,8vw,76px)/.9 'Archivo Black',sans-serif;letter-spacing:-.02em}
+.rhead .nm{font:700 clamp(20px,3vw,26px)/1.1 Archivo,sans-serif;margin-top:10px}
+.rhead .role{margin-top:6px;color:#6b4a33}
+.stamp{width:96px;height:96px;border-radius:50%;background:var(--hot);color:var(--ink);display:grid;place-items:center;text-align:center;font:13px/1.05 'Archivo Black',sans-serif;transform:rotate(-12deg);border:3px solid var(--ink)}
+.sample{margin:0;padding:10px clamp(22px,5vw,52px);font-size:13px;color:#7a5638;background:#e7d5b8}
+.rbody{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:clamp(20px,4vw,44px);padding:28px clamp(22px,5vw,52px) 44px}
+.rbody h3{font:16px/1.2 'Archivo Black',sans-serif;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.rbody section{margin-bottom:26px}
+.rbody p{margin:0 0 8px}
+.rbody ul{margin:0;padding:0;list-style:none}
+.rbody li{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips li{margin:0;border:1.5px solid var(--ink);border-radius:99px;padding:3px 10px;font-size:14px}
+.job{margin-bottom:16px}
+.job .t{font-weight:700}
+.job .m{font-size:14px;color:#6b4a33;white-space:nowrap}
+.rbody .pts{margin:6px 0 0}
+.rbody .pts li{position:relative;padding-left:16px;margin:0 0 5px;font-size:15px;line-height:1.45}
+.rbody .pts li::before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 1.5px var(--ink)}
+.side .chips{margin-bottom:10px}
+.side .k + .chips{margin-top:4px}
+.side a{color:var(--ink);text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:3px;overflow-wrap:anywhere}
+.side .k{display:block;font-size:13px;color:#7a5638}
+.dl[hidden]{display:none}.dl{display:inline-block;margin-top:6px;padding:12px 18px;background:var(--ink);color:var(--paper)!important;border-radius:99px;text-decoration:none;font-weight:700}
+@media(max-width:640px){.rbody{grid-template-columns:minmax(0,1fr)}.stamp{width:72px;height:72px;font-size:11px}}
+
+.toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,20px);opacity:0;transition:.35s;background:#1b0f08;border:1px solid #ff7a2a88;color:var(--paper);padding:12px 16px;border-radius:14px;max-width:calc(100vw - 24px);display:flex;gap:12px;align-items:center;font-size:15px;box-shadow:0 10px 30px #0008}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast b{color:var(--hot)}
+.toast button{border:1px solid #ff7a2a;background:none;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:36px}
+.hint{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;background:#1b0f08cc;padding:10px 16px;border-radius:99px;font-size:14px;transition:opacity .5s;pointer-events:none}
+</style>
+
+<div class="dlg" id="adlg" role="dialog" aria-modal="true" aria-labelledby="at">
+  <div class="scrim" id="ascrim"></div>
+  <article class="sheet" id="asheet">
+    <button class="x" id="aclose" aria-label="Close about">×</button>
+    <header class="rhead">
+      <div>
+        <h2 id="at">About me</h2>
+        <div class="nm">Nikhil Krishna</div>
+        <div class="role">Multidisciplinary designer · Product · Digital</div>
+      </div>
+      <div class="stamp">FORM<br>FOLLOWS<br>CURIOSITY</div>
+    </header>
+    <div class="abody">
+      <div>
+        <section><h3>Hello</h3>
+          <p class="big">I'm Nikhil, a multidisciplinary designer with a background in Product Design and a growing focus on digital experiences.</p>
+          <p>I enjoy working at the intersection of design, technology, and strategy, turning complex problems into thoughtful, intuitive products.</p>
+          <p>From physical products to digital platforms, I approach design with curiosity, experimentation, and a strong focus on the details that make experiences meaningful.</p>
+        </section>
+      </div>
+      <aside class="side">
+        <section><h3>Where I work</h3><ul class="chips"><li>Design</li><li>Technology</li><li>Strategy</li></ul></section>
+        <section><h3>From → to</h3><ul class="chips"><li>Physical products</li><li>Digital platforms</li></ul></section>
+        <section><h3>How I work</h3><ul class="chips"><li>Curiosity</li><li>Experimentation</li><li>Detail</li></ul></section>
+      </aside>
+    </div>
+  </article>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="rt">
+  <div class="scrim" id="scrim"></div>
+  <article class="sheet" id="sheet">
+    <button class="x" id="close" aria-label="Close resume">×</button>
+    <header class="rhead">
+      <div>
+        <h2 id="rt">Resume</h2>
+        <div class="nm">Nikhil Krishna</div>
+        <div class="role">Product Designer · Furniture, NPD &amp; Automotive Interiors</div>
+      </div>
+      <div class="stamp">FORM<br>FOLLOWS<br>CURIOSITY</div>
+    </header>
+    <div class="rbody">
+      <aside class="side">
+        <section><h3>Contact</h3>
+          <ul>
+            <li><span class="k">Based in</span>Kochi / Bangalore, India</li>
+            <li><span class="k">Phone</span><a data-c="phone"></a></li>
+            <li><span class="k">Email</span><a data-c="email"></a></li>
+            <li><span class="k">LinkedIn</span><a data-c="linkedin" target="_blank" rel="noopener">View profile ↗</a></li>
+          </ul>
+          <a class="dl" id="pdf" target="_blank" rel="noopener" hidden>Open PDF resume ↗</a>
+        </section>
+        <section><h3>Product development</h3><ul class="chips"><li>New Product Development (NPD)</li><li>Concept development</li><li>Ideation</li><li>Furniture design</li><li>Automotive interior design</li><li>Prototyping</li><li>Design for Manufacturability (DFM)</li><li>Production coordination</li><li>Product lifecycle</li><li>Design iteration</li><li>Technical problem solving</li></ul></section>
+        <section><h3>Furniture &amp; interiors</h3><ul class="chips"><li>Interior furniture</li><li>Form development</li><li>Functional design</li><li>Material &amp; finish</li><li>Ergonomics</li><li>Product portfolio development</li><li>OEM-oriented development</li><li>Interior components</li></ul></section>
+        <section><h3>Research &amp; strategy</h3><ul class="chips"><li>Market research</li><li>Competitor research</li><li>Trend research</li><li>Product benchmarking</li><li>Brand positioning</li><li>Market positioning</li><li>Business-aligned design</li></ul></section>
+        <section><h3>Collaboration</h3><ul class="chips"><li>Cross-functional collaboration</li><li>Manufacturing coordination</li><li>Supplier / production communication</li><li>Quality coordination</li><li>Design handoff</li><li>Stakeholder communication</li></ul></section>
+        <section><h3>Software</h3>
+          <span class="k">CAD / 3D</span><ul class="chips"><li>Fusion 360</li><li>SolidWorks</li><li>KeyShot</li></ul>
+          <span class="k">Design</span><ul class="chips"><li>Figma</li><li>Adobe Illustrator</li><li>Photoshop</li></ul>
+          <span class="k">Additional</span><ul class="chips"><li>Framer</li><li>Webflow</li><li>Spline</li><li>After Effects</li><li>Jira</li><li>Notion</li></ul></section>
+      </aside>
+      <div>
+        <section><h3>Summary</h3>
+          <p>Product Designer with hands-on experience across furniture design, automotive interiors, new product development, prototyping and manufacturing coordination. Develops products from concept ideation and CAD modelling through prototyping and production, balancing aesthetics, functionality, manufacturability, brand positioning and business requirements.</p>
+          <p>At Saddles International, worked across furniture and automotive interior product lines, including OEM-oriented work and interior furniture for Tata Experience Centers. B.Des in Product Design with strong Fusion 360 and SolidWorks CAD capability.</p></section>
+        <section><h3>Experience</h3>
+          <div class="job"><div class="t">Product Strategy &amp; NPD Consultant — Surreal</div><div class="m">2026 – Present</div><ul class="pts"><li>Lead product strategy and new product development for a premium lifestyle brand spanning sculptural candles, décor and table lighting.</li><li>Develop new product concepts across décor and lighting, translating opportunities into product directions, form language, material choices, prototypes and production-ready design intent.</li><li>Drive development of premium sculptural candle collections, integrating product architecture, aesthetics, materials, finishes and customer-facing product experience.</li><li>Shape brand identity, visual direction and digital brand presence across product, packaging and marketing touchpoints to strengthen premium market positioning.</li><li>Translate market trends, customer preferences and brand positioning into commercially relevant product concepts and cohesive collections.</li></ul></div>
+          <div class="job"><div class="t">Product Designer — Saddles International</div><div class="m">2025</div><ul class="pts"><li>Promoted from Product Design Intern to full-time Product Designer across furniture and automotive interior product lines.</li><li>Developed new product concepts from ideation through CAD modelling, prototyping, refinement and production coordination, balancing aesthetics, functionality, manufacturability and brand identity.</li><li>Built product concepts and portfolios aligned with brand positioning and market opportunities, across furniture and automotive interior categories.</li><li>Worked with manufacturing teams through the production lifecycle on design feasibility, quality, refinement and on-time delivery.</li><li>Contributed to product and interior furniture development connected to OEM-oriented work involving Mahindra, Suzuki and Kia, and to interior furniture for Tata Experience Centers.</li><li>Supported the company’s digital brand presence through content creation, social media and online channels.</li></ul></div>
+          <div class="job"><div class="t">Product Design Intern — Saddles International</div><div class="m">2024</div><ul class="pts"><li>Designed and prototyped new product concepts across furniture and automotive interior lines, supporting end-to-end NPD from ideation through prototype.</li><li>Balanced form, function, aesthetics, usability and manufacturability; researched market trends and competitor landscapes to inform concepts.</li><li>Built a structured Figma-based workspace to improve design organisation and cross-functional collaboration.</li><li>Supported portfolio development and design iterations based on project requirements.</li></ul></div>
+          <div class="job"><div class="t">Brand &amp; UX Design Intern — German Drive</div><div class="m">2024</div><ul class="pts"><li>Led brand identity projects from research and visual direction through brand guidelines for multiple clients.</li><li>Designed and launched branded websites focused on usability, conversion and visual communication; produced marketing visuals, social content and motion assets for launches and campaigns.</li><li>Worked on automotive-related brand and customer experience requirements, building understanding of automotive business, customer needs and brand positioning.</li></ul></div>
+          <div class="job"><div class="t">Product Design Intern — Esvee Atelier</div><div class="m">2023</div><ul class="pts"><li>Worked within the New Product Development team on concept development and CAD modelling.</li><li>Designed and modelled product concepts in Fusion 360 and SolidWorks within a design-led environment.</li><li>Supported client-facing digital marketing activities aligned with business objectives.</li></ul></div>
+        </section>
+        <section><h3>Projects</h3>
+          <div class="job"><div class="t">Furniture &amp; Automotive Interior Product Development</div><div class="m">Saddles International</div><ul class="pts"><li>Developed furniture and automotive interior concepts through ideation, CAD development, prototyping, refinement and production coordination.</li><li>Worked across product lines for commercial and premium environments, balancing aesthetics, functionality, manufacturing constraints, brand language and market positioning.</li></ul></div>
+          <div class="job"><div class="t">Noida International Airport Premium Lounge Furniture</div><div class="m">Saddles International</div><ul class="pts"><li>Contributed to furniture product lines developed for the premium lounge environment at Noida International Airport, considering premium hospitality requirements, user experience, form, functionality, materials and manufacturability.</li></ul></div>
+          <div class="job"><div class="t">Tata Experience Center Interior Furniture</div><div class="m">Saddles International</div><ul class="pts"><li>Designed interior furniture solutions for Tata Experience Centers, considering the relationship between furniture, interior environment, brand experience, functionality and manufacturability.</li></ul></div>
+          <div class="job"><div class="t">Pitstop Masters — Premium Automotive Detailing &amp; Bodyshop</div><div class="m">Graduation project</div><ul class="pts"><li>Developed a complete automotive service concept combining brand identity, facility layout, website experience and service journey design.</li><li>Designed the physical environment and customer-facing experience around a premium service proposition.</li></ul></div>
+        </section>
+        <section><h3>Education</h3>
+          <div class="job"><div class="t">Bachelor of Design (B.Des), Product Design — World University of Design</div><div class="m">Delhi NCR · 2020 – 2024</div></div></section>
+        <section><h3>Certifications</h3>
+          <div class="job"><div class="t">IBM Professional Certificate in Product Management</div><div class="m">2024</div><p>Product lifecycle management, market research, strategic planning.</p></div>
+          <div class="job"><div class="t">AHA! Product Management Professional Certification</div><div class="m">2024</div><p>Product development, UX methodologies, project management.</p></div>
+          <div class="job"><div class="t">Automate Tasks &amp; Processes with Jira</div><div class="m">2024</div><p>Automation rules, workflow management.</p></div></section>
+      </div>
+    </div>
+  </article>
+</div>
+
+<div id="track" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<button class="snd" id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x2" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+<div class="shint" id="shint" aria-hidden="true"><span></span>Scroll to ride down</div>
+<div class="cut" id="cut" aria-hidden="true"></div>
+<div class="pg" id="pg" aria-label="The Playground: photographs through a camera viewfinder">
+  <img class="pgi" id="pgRoom" src="pg-room.jpg" alt="">
+  <img class="pgi" id="pgCam" src="pg-camera.jpg" alt="">
+  <div class="pg-vf" id="pgVF"></div>
+  <div class="pg-win" id="pgWin"><img id="pgPhotoB" alt="" aria-hidden="true"><img id="pgPhoto" alt="Photograph seen through the camera viewfinder"><div class="pg-dip"></div></div>
+  <div class="pg-cap"><b id="pgNum"></b><span id="pgCap"></span></div>
+  <div class="pg-flash" id="pgFlash"></div>
+  <button class="pg-back" id="pgBack" type="button">← Back to the lift</button>
+</div>
+<div class="pg-hint" id="pgHint" aria-hidden="true">Scroll to zoom into the camera</div>
+<div class="pg-hint gal-hint" id="galHint" aria-hidden="true">Keep scrolling to head back to the lift</div>
+
+<div class="hint" id="hint" hidden>← Swipe to look around the lift →</div>
+
+<template id="handTpl">
+<svg class="hand" viewBox="0 0 200 360" aria-hidden="true">
+  <defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#6e2f0c" opacity=".28"/></pattern></defs>
+  <path d="M50 238 L170 238 L196 1100 L20 1100 Z" fill="#e2672c" stroke="#1c120b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 400 h160 M26 520 h168" stroke="#1c120b" stroke-width="3" opacity=".35"/>
+  <g class="fingers" stroke="#1c120b" stroke-width="4.5">
+    <rect x="58" y="26" width="31" height="130" rx="15.5" fill="#eab894"/>
+    <rect x="91" y="8" width="32" height="148" rx="16" fill="#eab894"/>
+    <rect x="125" y="22" width="30" height="134" rx="15" fill="#eab894"/>
+    <rect x="157" y="52" width="25" height="104" rx="12.5" fill="#eab894"/>
+    <g fill="#f6dccb" stroke-width="2.5"><rect x="65" y="32" width="17" height="18" rx="7"/><rect x="99" y="14" width="17" height="19" rx="7"/><rect x="132" y="28" width="16" height="18" rx="7"/><rect x="162" y="57" width="14" height="15" rx="6"/></g>
+    <path d="M63 92 q10 6 20 0 M97 80 q10 6 20 0 M130 88 q9 6 19 0 M161 106 q8 5 16 0" fill="none" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M55 122 C49 170 52 210 64 244 L166 244 C180 205 184 160 181 124 Z" fill="#eab894"/>
+  <path d="M55 122 C49 170 52 210 64 244 L166 244 C180 205 184 160 181 124 Z" fill="url(#ht)"/>
+  <path d="M55 122 C49 170 52 210 64 244 M166 244 C180 205 184 160 181 124" fill="none" stroke="#1c120b" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M70 140 q12 -8 24 0 M104 136 q12 -8 24 0 M136 140 q11 -7 22 0" fill="none" stroke="#1c120b" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <rect x="44" y="232" width="134" height="30" rx="8" fill="#f3e3c8" stroke="#1c120b" stroke-width="4.5"/>
+  <g class="thumb"><rect x="22" y="96" width="34" height="104" rx="17" transform="rotate(-30 39 196)" fill="#eab894" stroke="#1c120b" stroke-width="4.5"/><rect x="26" y="102" width="17" height="18" rx="7" transform="rotate(-30 39 196)" fill="#f6dccb" stroke="#1c120b" stroke-width="2.5"/></g>
+</svg>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script id="workOrder" type="application/json">["Gummy","Surreal","Flat-packing couches","ULKA","Shroom","Meercut","Mushy Ottoman","Lullaby Landscape","Jaipur Windows","CAEPO"]</script>
+<script>
+{
+/* ======= EDIT YOUR DETAILS HERE ======= */
+const CONFIG = {
+  phone: '+91 98955 88860',
+  email: 'nikhilmadhusoodanan@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/nikhil-krishna-2321701b2',
+  resumePdf: '',              // e.g. 'https://yourdomain.com/nikhil-krishna-resume.pdf'
+  /* Gallery: one entry per project, in wall order.
+     link  = where "View project" goes (your project file / case study URL)
+     image = an image file uploaded beside this page, e.g. 'unblock.jpg' (empty = placeholder art)
+     sample: true shows a small "sample text" note — remove it once the text is yours. */
+  projects: [
+    {title: 'Shroom', kind: 'Surreal lamps · Table lamp', year: '2026', image: 'shroom.jpg', ratio: .75, link: 'https://www.behance.net/gallery/259243739/Surreal-lamps', note: 'Draft written from your poster — check the wording and add your role.',
+     text: 'A whimsical table lamp with a softly textured shade and a playful silhouette that diffuses a warm, ambient glow.',
+     brief: 'A table lamp that feels friendly and soft, and fills a room with warm, ambient light instead of a hard spot.',
+     idea: 'A wide, wavy-edged shade over a tapered, rippled base, like a mushroom cap on its stem. The textured shade scatters the light.',
+     result: 'A pink and peach lamp with a translucent, softly textured shade that diffuses a warm glow.',
+     facts: [['Type', 'Table lamp'], ['Shade', 'Translucent, textured'], ['Form', 'Wavy cap on a tapered base'], ['Light', 'Warm, ambient']]},
+    {title: 'Gummy', kind: 'Surreal lamps · Table lamp', year: '2026', image: 'gummy.jpg', ratio: .75, link: 'https://www.behance.net/gallery/259243739/Surreal-lamps', note: 'Draft written from your poster — check the wording and add your role.',
+     text: 'A playful, modern table lamp with a soft, translucent finish that brings a warm, diffused glow and a touch of nostalgia to any space.',
+     brief: 'A playful lamp that feels modern and still carries a little nostalgia.',
+     idea: 'A fluted, scalloped shade on a fluted base in a soft, translucent finish, fading from warm white to deep pink as the light falls away.',
+     result: 'A large and a small lamp, both giving a warm, diffused glow.',
+     facts: [['Type', 'Table lamp'], ['Sizes', 'Large and small'], ['Finish', 'Soft, translucent'], ['Form', 'Fluted, scalloped shade']]},
+    {title: 'ULKA', kind: 'Surreal lamps · Table lamp', year: '2026', image: 'ulka.jpg', ratio: .75, link: 'https://www.behance.net/gallery/259243739/Surreal-lamps', note: 'Draft written from your poster — check the wording and add your role.',
+     text: 'A sculptural table lamp that captures the raw beauty of volcanic forms, diffusing a warm, ambient glow through a refined silhouette.',
+     brief: 'A table lamp that brings the raw beauty of volcanic forms indoors.',
+     idea: 'A rough, volcanic-rock base breaks open around a smooth, glowing cylinder, setting the raw against the refined.',
+     result: 'A dark, textured base holding a frosted cylindrical diffuser, with a braided fabric cable.',
+     facts: [['Type', 'Table lamp'], ['Base', 'Volcanic-rock texture'], ['Diffuser', 'Frosted cylinder'], ['Light', 'Warm, ambient']]},
+    {title: 'Meercut', kind: 'Product design · Furniture', year: '2023', image: 'meercut.jpg', ratio: 1.278, link: 'https://www.behance.net/gallery/168635527/Meercut-posture-correcting-chair',
+     text: 'A posture-correcting kneeling chair, inspired by the way meerkats stand upright.',
+     brief: 'People who spend long hours at office and study desks slip into poor sitting postures, and sustained sitting takes a toll on the body.',
+     idea: 'Take a cue from the meerkat, whose upright posture is key to its survival: a kneeling chair that promotes proper posture while working.',
+     result: 'A bent-plywood kneeling chair with a green upholstered seat and knee rest. The backrest and knee rest adjust by hand.',
+     facts: [['Type', 'Kneeling chair'], ['For', 'Long hours at a desk'], ['Adjustable', 'Backrest and knee rest'], ['Tools', 'SolidWorks, KeyShot, Photoshop, Procreate'], ['Published', 'April 2023']]},
+    {title: 'CAEPO', kind: 'Product design · Tape dispenser', year: '2023', image: 'caepo.jpg', ratio: .947, link: 'https://www.behance.net/gallery/167989921/CAEPO-Tape-dispenser',
+     text: 'A multipurpose tape dispenser for the table and for simple packaging jobs.',
+     brief: 'Design a multipurpose tape dispenser that works on a table and for simple packaging.',
+     idea: 'A dispenser that mounts onto any table with ease and also works as a hand-held packaging tool. It is used with one hand, is ergonomic, and takes up very little space on the table.',
+     result: 'A spring-loaded, clamp-style dispenser, developed from sketches and ideation to CAD, renders and a working prototype.',
+     facts: [['Type', 'Tape dispenser'], ['Use', 'Table-mounted or hand-held'], ['Tools', 'SolidWorks, KeyShot, Illustrator, Photoshop, Procreate'], ['Published', 'April 2023']]},
+    {title: 'Flat-packing couches', kind: 'Furniture · Concepts', year: '', image: 'couches.jpg', ratio: 1.416, link: '', note: 'Draft written from your poster — check the wording and add the year, your role and the project link.',
+     text: 'Two couch concepts that fit twice as many couches into the same warehouse.',
+     brief: 'Couches are bulky to store and ship. The aim was to fit more of them into the same warehouse space.',
+     idea: 'Two routes. Pebble packs flat: soft, rounded cushions on a wooden platform frame. Hinge folds and stacks on looped side frames.',
+     result: 'Pebble packs 2.2× denser and Hinge 2.5× denser than a standard couch.',
+     facts: [['Concepts', 'Pebble and Hinge'], ['Pebble', 'Packs flat · 2.2× denser'], ['Hinge', 'Folds and stacks · 2.5× denser'], ['Upholstery', 'Textured orange fabric']]},
+    {title: 'Jaipur Windows', kind: 'Furniture design · Collection', year: '2025', image: 'jaipur.jpg', ratio: 1.393, link: 'https://www.behance.net/gallery/228314019/JAIPUR-WINDOWS-FURNITURE-COLLECTION',
+     text: 'A furniture collection inspired by the windows of Jaipur, marrying traditional design with modern comfort.',
+     brief: 'An ode to the cultural heritage and intricate craftsmanship of Jaipur, the capital of Rajasthan: pieces as visually captivating as they are inviting.',
+     idea: 'Draw on the city\'s architecture, especially its mesmerising windows, through carved wood, rich upholstery and subtle floral patterns.',
+     result: 'A collection of sofas and seating in golden and indigo upholstery on turned, carved wooden frames, with block-printed cushions.',
+     facts: [['Type', 'Furniture collection'], ['Inspiration', 'The windows and architecture of Jaipur'], ['Details', 'Carved wood, upholstery, floral patterns'], ['Published', 'June 2025']]},
+    {title: 'Lullaby Landscape', kind: 'Furniture design · Collection', year: '2023', image: 'lullaby.jpg', ratio: 1.416, link: 'https://www.behance.net/gallery/182498335/LULLABY-LANDSCAPE-FURNITURE-COLLECTION',
+     text: 'A furniture collection where your dreamscape takes form in the waking world.',
+     brief: 'Furniture that doesn\'t just complement a space but defines it, with a sense of wonder, playful delight and nostalgia.',
+     idea: 'Bring neotenic and biophilic design together: soft, rounded, playful forms and fluid contours drawn from dreamy landscapes and the natural world.',
+     result: 'A collection of soft, cloud-like seating in pastel tones, shown in dreamlike rooms.',
+     facts: [['Type', 'Furniture collection'], ['Approach', 'Neotenic and biophilic design'], ['Tools', 'Fusion 360, KeyShot, Photoshop, Procreate'], ['Published', 'October 2023']]},
+    {title: 'Mushy Ottoman', kind: 'Product design · Furniture', year: '', image: 'mushy.jpg', ratio: .953, link: '', note: 'Draft text — check the wording and add the year, your role and the project link.',
+     text: 'A soft, mushroom-shaped ottoman: a plump, button-tufted cap on a tapered, upholstered stem.',
+     brief: 'A small seat and footrest that feels playful and soft, and sits as happily in a corner as beside a sofa.',
+     idea: 'Borrow the silhouette of a mushroom. A round cushion cap with radial stitching rests on a stem that opens into four soft panels at the base, like gills meeting the ground.',
+     result: 'An ottoman in burnt-orange fabric with piped edges, radial pleats and a single centre button.',
+     facts: [['Type', 'Ottoman'], ['Form', 'Mushroom cap on a tapered stem'], ['Upholstery', 'Burnt-orange fabric'], ['Details', 'Radial pleats, centre button, piped edge']]},
+    {title: 'Surreal', kind: 'Brand identity · Packaging · Website', year: '2026', image: 'surreal.jpg', ratio: 1.198, link: 'https://surrealsensorycandles.framer.website/',
+     text: 'A sensory candle brand for candles that don\u2019t just scent a room \u2014 they create a feeling.',
+     brief: 'Most candles are sold as fragrances. Surreal set out to sell a feeling: a candle that could evoke a memory, a place, a mood or an imagined moment.',
+     idea: 'Where fragrance becomes a dream. A quiet shell with a loud interior: restrained white boxes and labels let each scent\u2019s illustrated world and name lead, balancing dreamlike with minimal and playful with premium.',
+     result: 'A full system from strategy to identity, product, packaging, photography and an online storefront, designed as one journey from emotion to curiosity, fragrance, product and purchase.',
+     facts: [['Scope', 'Brand identity, visual design, art direction, website'], ['Product', 'Tinned candles, 220 g, 45+ hour burn'], ['Values', 'Dreamlike, sensory, playful \u00d7 premium'], ['Year', '2026']]},
+  ]
+};
+
+/* ====================================== */
+
+const IW = 1670, IH = 941;
+const $ = s => document.querySelector(s);
+const view = $('#view'), stage = $('#stage'), card = $('#card'), dlg = $('#dlg'), sheet = $('#sheet'), toastEl = $('#toast');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pct = (el, x, y, w, h) => Object.assign(el.style, {left: x/IW*100+'%', top: y/IH*100+'%', width: w/IW*100+'%', height: h/IH*100+'%'});
+
+/* resume card: a clipped piece of the photo itself */
+const C = {x: 181, y: 366, w: 183, h: 226};
+const poly = [[184,371],[359,415],[361,579],[184,588]];
+pct(card, C.x, C.y, C.w, C.h);
+const faceStyle = f => Object.assign(f.style, {
+  backgroundSize: (IW/C.w*100)+'% auto',
+  backgroundPosition: (C.x/(IW-C.w)*100)+'% '+(C.y/(IH-C.h)*100)+'%',
+  clipPath: 'polygon('+poly.map(([x,y]) => ((x-C.x)/C.w*100)+'% '+((y-C.y)/C.h*100)+'%').join(',')+')'
+});
+faceStyle(card.querySelector('.face'));
+/* my sticker on the right-hand door */
+const stk = $('#stk'), adlg = $('#adlg'), asheet = $('#asheet');
+const SK = {x: 874, y: 370, w: 242, h: 268};
+const skPoly = [[905,385],[940,376],[985,382],[1040,388],[1075,420],[1090,470],[1072,520],[1108,520],[1112,585],[1015,598],[1000,612],[882,634],[902,590],[886,540],[878,480],[884,420]];
+pct(stk, SK.x, SK.y, SK.w, SK.h);
+const skFace = f => Object.assign(f.style, {
+  backgroundSize: (IW/SK.w*100)+'% auto',
+  backgroundPosition: (SK.x/(IW-SK.w)*100)+'% '+(SK.y/(IH-SK.h)*100)+'%',
+  clipPath: 'polygon('+skPoly.map(([x,y]) => ((x-SK.x)/SK.w*100)+'% '+((y-SK.y)/SK.h*100)+'%').join(',')+')'
+});
+skFace(stk.querySelector('.face'));
+pct($('#led'), 1261, 153, 102, 42);
+const bgCut = (el, x, y, w, h) => Object.assign(el.style, {backgroundSize: (IW/w*100)+'% auto', backgroundPosition: (x/(IW-w)*100)+'% '+(y/(IH-h)*100)+'%'});
+const D = {x: 503, y: 106, w: 655, h: IH-106, seam: 835};
+const doorway = $('#doorway'), doorL = $('#doorL'), doorR = $('#doorR');
+pct(doorway, D.x, D.y, D.w, D.h);
+doorL.style.width = ((D.seam-D.x)/D.w*100)+'%'; doorR.style.width = ((D.x+D.w-D.seam)/D.w*100)+'%';
+bgCut(doorL, D.x, D.y, D.seam-D.x, D.h); bgCut(doorR, D.seam, D.y, D.x+D.w-D.seam, D.h);
+const win = $('#win'), sweep = $('#sweep'), ceil = $('#ceil'), spill = $('#spill'), flick = $('#flick');
+pct(win, 1528, 8, 150, 730); pct(ceil, 430, 0, 800, 130); pct(spill, 330, 560, 1010, 381);
+
+/* contact buttons */
+const contacts = [
+  {k:'phone', x:1249, y:687, label:'Call', href:'tel:'+CONFIG.phone.replace(/\s/g,''), show:CONFIG.phone},
+  {k:'email', x:1305, y:690, label:'Mail', href:'mailto:'+CONFIG.email, show:CONFIG.email},
+  {k:'linkedin', x:1364, y:694, label:'LinkedIn', href:CONFIG.linkedin, show:CONFIG.linkedin.replace(/^https?:\/\/(www\.)?/,'')}
+];
+for (const c of contacts) {
+  const a = document.createElement('a');
+  a.className = 'hs cbtn'; a.href = c.href; a.setAttribute('aria-label', c.label+': '+c.show);
+  if (c.k === 'linkedin') { a.target = '_blank'; a.rel = 'noopener'; }
+  const tip = document.createElement('span'); tip.className = 'tip';
+  const b = document.createElement('b'); b.textContent = c.label; tip.append(b, document.createTextNode(c.show));
+  a.append(tip); pct(a, c.x-23, c.y-23, 46, 46); stage.append(a);
+  if (c.k !== 'linkedin') a.addEventListener('click', () => toast(c.label === 'Call' ? 'Calling' : 'Writing to', c.show));
+}
+document.querySelectorAll('[data-c]').forEach(a => {
+  const c = contacts.find(c => c.k === a.dataset.c); a.href = c.href; if (c.k !== 'linkedin') a.textContent = c.show;
+});
+if (CONFIG.resumePdf) { $('#pdf').href = CONFIG.resumePdf; $('#pdf').hidden = false; }
+
+/* floor buttons */
+const rings = {};
+const floors = [[6,'Observation','Photography',287.5],[5,'The Workshop','Process',341],[4,'Digital Space','Digital work',395],[3,'The Playground','Experiments',452],[2,'Object Archive','Museum',509],[1,'Lobby','About / Resume',572.5]];
+let moving = false;
+for (const [n, name, sub, y] of floors) {
+  const b = document.createElement('button');
+  b.className = 'hs floor'; b.setAttribute('aria-label', 'Floor '+n+': '+name+', '+sub);
+  pct(b, 1224, y-26, 186, 52);
+  const ring = document.createElement('span'); ring.className = 'ring'; pct(ring, 1246-17.5, y-17.5, 35, 35); rings[n] = ring;
+  b.addEventListener('mouseenter', () => ring.classList.add('on'));
+  b.addEventListener('mouseleave', () => { if (!moving) ring.classList.remove('on'); });
+  b.addEventListener('click', () => ride(n, name, sub, ring));
+  stage.append(b, ring);
+}
+const ledN = $('#ledN'), ledA = $('#ledA');
+function ride(n, name, sub, ring) {
+  ring.classList.add('on'); setTimeout(() => ring.classList.remove('on'), 1100);
+  rideTo(n);
+}
+
+/* toast */
+let tt;
+function toast(lead, text, copy = true) {
+  toastEl.textContent = '';
+  const b = document.createElement('b'); b.textContent = lead;
+  const s = document.createElement('span'); s.textContent = text;
+  toastEl.append(b, s);
+  if (copy) {
+    const btn = document.createElement('button'); btn.textContent = 'Copy';
+    btn.onclick = async () => { try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; } catch { btn.textContent = 'Select it above'; } };
+    toastEl.append(btn);
+  }
+  toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 4200);
+}
+
+/* layout: cover on wide screens, pan sideways on tall ones */
+const hint = $('#hint');
+function layout() {
+  const vw = innerWidth, vh = innerHeight, portrait = vw/vh < 1.1;
+  let w, h;
+  if (portrait) { h = vh; w = vh*IW/IH; } else { w = Math.max(vw, vh*IW/IH); h = w*IH/IW; }
+  Object.assign(stage.style, {width: w+'px', height: h+'px', left: portrait ? 0 : (vw-w)/2+'px', top: portrait ? 0 : (vh-h)/2+'px'});
+  stage.style.setProperty('--k', w/IW);
+  view.classList.toggle('pan', portrait); document.body.classList.toggle('pan', portrait);
+  if (portrait && !layout.done) { view.scrollLeft = w*0.08; hint.hidden = false; setTimeout(() => view.addEventListener('scroll', () => { hint.style.opacity = 0; }, {passive: true, once: true}), 400); }
+  layout.done = true;
+}
+const ro = new ResizeObserver(layout); ro.observe(document.documentElement);
+
+/* the pickup */
+let busy = false, carry = null, lastFocus = null;
+const anim = (el, kf, o) => el.animate(kf, Object.assign({fill: 'forwards'}, o)).finished;
+card.addEventListener('click', openResume);
+
+async function openResume() {
+  if (busy || dlg.classList.contains('open')) return;
+  busy = true; stage.classList.add('dim'); lastFocus = document.activeElement;
+  card.classList.remove('nudge');
+  const r = card.querySelector('.face').getBoundingClientRect();
+  if (reduce || r.right < 0 || r.left > innerWidth) { card.style.opacity = 0; return showSheet(!reduce); }
+  carry = document.createElement('div'); carry.className = 'carry';
+  Object.assign(carry.style, {left: r.left+'px', top: r.top+'px', width: r.width+'px', height: r.height+'px'});
+  const face = document.createElement('div'); face.className = 'face'; faceStyle(face);
+  const hand = $('#handTpl').content.firstElementChild.cloneNode(true);
+  carry.append(face, hand); document.body.append(carry);
+  card.style.transition = 'none'; card.style.opacity = 0;
+
+  await anim(hand, [{transform: 'translate(-25%,150%) rotate(22deg)'}, {transform: 'translate(0,0) rotate(0)'}], {duration: 720, easing: 'cubic-bezier(.2,.85,.25,1)'});
+  await Promise.all([
+    anim(hand.querySelector('.fingers'), [{transform: 'scaleY(1)'}, {transform: 'scaleY(.8)'}], {duration: 200, easing: 'ease-in'}),
+    anim(hand.querySelector('.thumb'), [{transform: 'rotate(0)'}, {transform: 'rotate(24deg)'}], {duration: 200, easing: 'ease-in'})
+  ]);
+  stage.classList.add('dim');
+  const vw = innerWidth, vh = innerHeight;
+  const dx = vw/2 - (r.left + r.width/2), dy = vh/2 - (r.top + r.height/2) - vh*0.04;
+  const s = Math.min(vh*0.62/r.height, vw*0.62/r.width);
+  await anim(carry, [
+    {transform: 'translate(0,0) rotate(0) scale(1)'},
+    {transform: `translate(${r.width*0.05}px,${-r.height*0.45}px) rotate(-4deg) scale(1.06)`, offset: .3},
+    {transform: `translate(${dx}px,${dy}px) rotate(2deg) scale(${s})`}
+  ], {duration: 950, easing: 'cubic-bezier(.55,0,.2,1)'});
+  anim(hand, [{transform: 'translate(0,0) rotate(0)'}, {transform: 'translate(20%,170%) rotate(-14deg)'}], {duration: 520, easing: 'cubic-bezier(.5,0,.75,0)'});
+  hand.querySelector('.fingers').animate([{transform: 'scaleY(.8)'}, {transform: 'scaleY(1)'}], {duration: 160, fill: 'forwards'});
+  await anim(face, [{transform: 'perspective(700px) rotateY(0)'}, {transform: 'perspective(700px) rotateY(88deg)'}], {duration: 300, delay: 120, easing: 'ease-in'});
+  showSheet(true);
+}
+
+function showSheet(animated) {
+  dlg.classList.add('open'); stage.classList.add('dim'); document.body.classList.add('modal'); sheet.scrollTop = 0; document.documentElement.style.overflow = 'hidden';
+  if (animated) sheet.animate([{transform: 'perspective(1400px) rotateY(-88deg) scale(.62)', opacity: .7}, {transform: 'none', opacity: 1}], {duration: 460, easing: 'cubic-bezier(.2,.85,.3,1.1)'});
+  if (carry) { carry.remove(); carry = null; }
+  $('#close').focus({preventScroll: true}); busy = false;
+}
+
+async function closeResume() {
+  if (busy || !dlg.classList.contains('open')) return;
+  busy = true; stage.classList.remove('dim'); document.body.classList.remove('modal');
+  if (!reduce) await anim(sheet, [{transform: 'none', opacity: 1}, {transform: 'perspective(1400px) rotateY(-88deg) scale(.6)', opacity: 0}], {duration: 300, easing: 'ease-in'});
+  dlg.classList.remove('open'); sheet.getAnimations().forEach(a => a.cancel()); document.documentElement.style.overflow = '';
+  card.style.opacity = 1;
+  if (!reduce) await anim(card, [{transform: 'translateY(-60%) rotate(-6deg)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)'});
+  card.getAnimations().forEach(a => a.cancel()); card.style.transition = '';
+  busy = false; (lastFocus && lastFocus.focus) ? lastFocus.focus({preventScroll: true}) : card.focus({preventScroll: true});
+}
+$('#close').addEventListener('click', closeResume);
+$('#scrim').addEventListener('click', closeResume);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeResume();
+  if (e.key === 'Tab' && dlg.classList.contains('open')) {
+    const f = [...sheet.querySelectorAll('button,a[href]')].filter(x => !x.hidden);
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length-1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length-1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+
+/* ======= About me: the sticker peels off the door and opens like the resume ======= */
+async function openAbout() {
+  if (busy || adlg.classList.contains('open') || dlg.classList.contains('open') || stk.classList.contains('off')) return;
+  busy = true; lastFocus = document.activeElement;
+  const r = stk.querySelector('.face').getBoundingClientRect();
+  if (reduce || r.right < 0 || r.left > innerWidth) { stk.style.opacity = 0; return showAbout(!reduce); }
+  carry = document.createElement('div'); carry.className = 'carry';
+  Object.assign(carry.style, {left: r.left+'px', top: r.top+'px', width: r.width+'px', height: r.height+'px'});
+  const face = document.createElement('div'); face.className = 'face'; skFace(face);
+  const hand = $('#handTpl').content.firstElementChild.cloneNode(true);
+  carry.append(face, hand); document.body.append(carry);
+  stk.style.transition = 'none'; stk.style.opacity = 0;
+  await anim(hand, [{transform: 'translate(-25%,150%) rotate(22deg)'}, {transform: 'translate(0,0) rotate(0)'}], {duration: 720, easing: 'cubic-bezier(.2,.85,.25,1)'});
+  await Promise.all([
+    anim(hand.querySelector('.fingers'), [{transform: 'scaleY(1)'}, {transform: 'scaleY(.8)'}], {duration: 200, easing: 'ease-in'}),
+    anim(hand.querySelector('.thumb'), [{transform: 'rotate(0)'}, {transform: 'rotate(24deg)'}], {duration: 200, easing: 'ease-in'})
+  ]);
+  stage.classList.add('dim');
+  const vw = innerWidth, vh = innerHeight;
+  const dx = vw/2 - (r.left + r.width/2), dy = vh/2 - (r.top + r.height/2) - vh*0.04;
+  const s = Math.min(vh*0.62/r.height, vw*0.62/r.width);
+  await anim(carry, [
+    {transform: 'translate(0,0) rotate(0) scale(1)'},
+    {transform: `translate(${-r.width*0.05}px,${-r.height*0.4}px) rotate(5deg) scale(1.06)`, offset: .3},
+    {transform: `translate(${dx}px,${dy}px) rotate(-2deg) scale(${s})`}
+  ], {duration: 950, easing: 'cubic-bezier(.55,0,.2,1)'});
+  anim(hand, [{transform: 'translate(0,0) rotate(0)'}, {transform: 'translate(20%,170%) rotate(-14deg)'}], {duration: 520, easing: 'cubic-bezier(.5,0,.75,0)'});
+  hand.querySelector('.fingers').animate([{transform: 'scaleY(.8)'}, {transform: 'scaleY(1)'}], {duration: 160, fill: 'forwards'});
+  await anim(face, [{transform: 'perspective(700px) rotateY(0)'}, {transform: 'perspective(700px) rotateY(88deg)'}], {duration: 300, delay: 120, easing: 'ease-in'});
+  showAbout(true);
+}
+function showAbout(animated) {
+  adlg.classList.add('open'); stage.classList.add('dim'); document.body.classList.add('modal'); asheet.scrollTop = 0; document.documentElement.style.overflow = 'hidden';
+  if (animated) asheet.animate([{transform: 'perspective(1400px) rotateY(-88deg) scale(.62)', opacity: .7}, {transform: 'none', opacity: 1}], {duration: 460, easing: 'cubic-bezier(.2,.85,.3,1.1)'});
+  if (carry) { carry.remove(); carry = null; }
+  $('#aclose').focus({preventScroll: true}); busy = false;
+}
+async function closeAbout() {
+  if (busy || !adlg.classList.contains('open')) return;
+  busy = true; stage.classList.remove('dim'); document.body.classList.remove('modal');
+  if (!reduce) await anim(asheet, [{transform: 'none', opacity: 1}, {transform: 'perspective(1400px) rotateY(-88deg) scale(.6)', opacity: 0}], {duration: 300, easing: 'ease-in'});
+  adlg.classList.remove('open'); asheet.getAnimations().forEach(a => a.cancel());
+  if (!BM.on || BM.at === 1) document.documentElement.style.overflow = BM.on ? 'hidden' : '';
+  stk.style.opacity = '';
+  if (!reduce) await anim(stk, [{transform: 'translateY(-40%) rotate(6deg)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)'});
+  stk.getAnimations().forEach(a => a.cancel()); stk.style.transition = '';
+  busy = false; (lastFocus && lastFocus.focus) ? lastFocus.focus({preventScroll: true}) : stk.focus({preventScroll: true});
+}
+stk.addEventListener('click', openAbout);
+$('#aclose').addEventListener('click', closeAbout);
+$('#ascrim').addEventListener('click', closeAbout);
+/* while it is open, the page behind stays still */
+const aboutOpen = () => adlg.classList.contains('open');
+for (const t of ['wheel', 'touchmove', 'touchstart']) addEventListener(t, e => { if (aboutOpen() && !asheet.contains(e.target)) e.stopImmediatePropagation(); }, {capture: true, passive: true});
+addEventListener('keydown', e => {
+  if (!aboutOpen()) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closeAbout(); return; }
+  if (e.key === 'Tab') {
+    const f = [...asheet.querySelectorAll('button,a[href]')].filter(x => !x.hidden);
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length-1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length-1]) { e.preventDefault(); f[0].focus(); }
+    return;
+  }
+  e.stopImmediatePropagation();
+}, {capture: true});
+/* the sticker rides on the door: only there while the doors are shut */
+setInterval(() => { stk.classList.toggle('off', pOpen > .02 || viewHidden); }, 120);
+
+/* ======= the ride: scroll, lights, doors, sound ======= */
+const clamp = (v, a=0, b=1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => clamp((p-a)/(b-a));
+const ss = t => t*t*(3-2*t);
+const shint = $('#shint'), snd = $('#snd');
+try { history.scrollRestoration = 'manual'; } catch {}
+scrollTo(0, 0);
+
+/* sound, synthesised with Web Audio — nothing to download */
+let AC = null, master, humG, rumbleG, noiseBuf, soundOn = false;
+function initAudio() {
+  if (AC) return;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170;
+  humG = AC.createGain(); humG.gain.value = 0; lp.connect(humG).connect(master);
+  for (const [f, t] of [[46,'sawtooth'],[92,'sine']]) { const o = AC.createOscillator(); o.type = t; o.frequency.value = f; o.connect(lp); o.start(); }
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 360; bp.Q.value = .7;
+  rumbleG = AC.createGain(); rumbleG.gain.value = 0; n.connect(bp).connect(rumbleG).connect(master); n.start();
+}
+function tone(f, dur, gain, type = 'sine', delay = 0) {
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + delay;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t+.01); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t+dur+.05);
+}
+function hiss(dur, f0, f1, gain, q = 1, delay = 0) {
+  const s = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime + delay;
+  s.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = q;
+  bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t+dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t+dur*.3); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  s.connect(bp).connect(g).connect(master); s.start(t); s.stop(t+dur+.05);
+}
+const sfx = {
+  ding() { for (const [f, g] of [[1318.5,1],[3060,.25],[5600,.08]]) tone(f, 2.2, .2*g); for (const [f, g] of [[1046.5,1],[2430,.25]]) tone(f, 2.6, .2*g, 'sine', .45); },
+  tick() { tone(2200, .035, .025, 'square'); },
+  door(open) { tone(68, .25, .14, 'triangle'); hiss(1.6, open ? 320 : 950, open ? 1000 : 320, .14, .8, .05); tone(52, 1.4, .045, 'sawtooth', .08); tone(90, .18, .1, 'triangle', 1.55); }
+};
+const play = (k, a) => { if (soundOn && AC && AC.state === 'running') sfx[k](a); };
+function setSound(on) {
+  soundOn = on; snd.setAttribute('aria-pressed', on); snd.setAttribute('aria-label', on ? 'Mute sound' : 'Turn sound on');
+  if (on) { initAudio(); if (AC) AC.resume(); }
+}
+snd.addEventListener('click', () => setSound(!soundOn));
+/* sound is on for everyone; browsers only let it start after the visitor's first click, tap or key press */
+setSound(true);
+const wake = () => { if (soundOn) { initAudio(); if (AC && AC.state !== 'running') AC.resume(); } };
+['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, wake, {capture: true, passive: true}));
+
+/* ======= the museum: three sunlit halls on one walkway (three.js) ======= */
+const gal = $('#gal'), hit = $('#hit'), pill = $('#pill'), map = $('#map'), panel = $('#panel'), mnav = $('#mnav'), hero = $('#hero'), brand = $('#brand');
+/* the order set from the Collection panel (saved into this page) */
+try { const ord = JSON.parse(document.getElementById('workOrder').textContent || '[]'); if (ord.length) { const pos = t => { const k = ord.indexOf(t); return k < 0 ? 1e3 : k; }; CONFIG.projects.sort((a, b) => pos(a.title) - pos(b.title)); } } catch {}
+const PR = CONFIG.projects, N = PR.length;
+const HALLS = 3, R = 1400, HD = 3200, EYE = 520, CEIL = 900, OC = 640, W2 = 520, H = EYE + CEIL;
+const FW = 460, FH = 340, ART_Y = 60, MAT = 34, FR = 10;
+const hallX = h => h*HD;
+const slug = p => 'work-' + p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const has3D = !!window.THREE && (() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch { return false; } })();
+
+/* placeholder art, used until an image is set for a project */
+const ARTS = {
+  unblock: `<rect width="460" height="340" fill="#15171d"/><rect x="40" y="38" width="380" height="264" rx="10" fill="#f4f3ef"/><rect x="40" y="38" width="380" height="34" rx="10" fill="#e4e2dc"/><rect x="40" y="62" width="380" height="10" fill="#e4e2dc"/>${[0,1,2,3,4,5].map(r=>[0,1,2,3,4].map(c=>`<rect x="${150+c*52}" y="${92+r*32}" width="42" height="22" rx="4" fill="${(r*5+c)%7===2?'#6f62e8':(r*5+c)%5===1?'#d8d4f7':'#e9e7e1'}"/>`).join('')).join('')}${[0,1,2,3,4,5].map(r=>`<rect x="58" y="${96+r*32}" width="${60+(r*17)%28}" height="12" rx="3" fill="#c9c6bf"/>`).join('')}`,
+  chair: `<rect width="460" height="340" fill="#e8e1d4"/><g fill="none" stroke="#2a2420" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M150 250 L170 170 Q178 140 210 140 L300 140"/><path d="M150 250 L330 250"/><path d="M175 175 L320 175 Q338 175 334 160 L322 90 Q318 72 300 76 L250 88"/><path d="M190 250 L200 290 M300 250 L310 290"/></g><path d="M178 178 L318 178 L322 196 L172 196 Z" fill="#b8562a"/><line x1="60" y1="292" x2="400" y2="292" stroke="#2a242033" stroke-width="2"/>`,
+  mobility: `<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262a35"/><stop offset=".62" stop-color="#7a4a36"/><stop offset=".63" stop-color="#1c1d22"/></linearGradient></defs><rect width="460" height="340" fill="url(#mg)"/><circle cx="330" cy="150" r="44" fill="#e9874e" opacity=".55"/><g fill="none" stroke="#f1e4cf" stroke-width="5" stroke-linecap="round"><circle cx="140" cy="232" r="38"/><circle cx="330" cy="232" r="38"/><path d="M140 232 L200 170 L290 170 L330 232 M200 170 L180 128 L156 128 M262 170 L282 120 L312 120"/></g><rect x="214" y="150" width="60" height="16" rx="8" fill="#f1e4cf"/>`,
+  material: `<rect width="460" height="340" fill="#2a241e"/>${Array.from({length:46},(_, i)=>{const a=i*2.399, r=Math.sqrt(i)*21, x=230+Math.cos(a)*r*1.4, y=170+Math.sin(a)*r, rr=8+((i*37)%17);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}" fill="${i%4?'#d9c9a8':'#a9875c'}" opacity="${(.45+((i*13)%10)/20).toFixed(2)}"/>`}).join('')}`,
+  workshop: `<rect width="460" height="340" fill="#1f3a5a"/><g stroke="#ffffff22" stroke-width="1">${Array.from({length:23},(_, i)=>`<path d="M${i*20} 0V340M0 ${i*20}H460"/>`).join('')}</g><g fill="none" stroke="#e8f0f8" stroke-width="3" stroke-linecap="round"><path d="M150 280 H270 M210 280 L190 180 L290 110 M290 110 L330 150 M318 120 L350 136 L334 168"/><circle cx="190" cy="180" r="7"/><circle cx="290" cy="110" r="7"/></g><g fill="none" stroke="#e8f0f888" stroke-width="1.5" stroke-dasharray="6 6"><path d="M120 300 H300 M120 296 V304 M300 296 V304"/></g>`,
+  water: `<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dadb"/><stop offset=".5" stop-color="#b9bbbd"/><stop offset=".51" stop-color="#8d9196"/><stop offset="1" stop-color="#5f6368"/></linearGradient></defs><rect width="460" height="340" fill="url(#wg)"/><path d="M0 168 Q80 150 160 164 T320 158 T460 166 V176 H0 Z" fill="#6d7076" opacity=".6"/><path d="M40 230 Q150 205 260 238 T430 228" fill="none" stroke="#8b3a22" stroke-width="16" stroke-linecap="round" opacity=".85"/><path d="M0 300 H460" stroke="#e8e8e8" stroke-width="2" opacity=".4"/>`
+};
+const artSrc = p => p.image ? p.image : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="920" height="680" viewBox="0 0 460 340" preserveAspectRatio="xMidYMid slice">${ARTS[p.art] || ARTS.water}</svg>`);
+
+/* where each work hangs: spread over the halls, on the sunlit (+z) side */
+const per = Math.ceil(N/HALLS);
+const W = PR.map((p, i) => {
+  const h = Math.min(HALLS-1, Math.floor(i/per)), first = h*per, n = Math.min(N, first + per) - first, k = i - first;
+  const th = (k - (n-1)/2) * .6;
+  const r = p.ratio || FW/FH, fw = r < 1 ? Math.round(390*r) : 480, fh = r < 1 ? 390 : Math.round(480/r), ay = r < 1 ? 20 : ART_Y;
+  return {h, th, fw, fh, ay, x: hallX(h) + R*Math.sin(th), z: R*Math.cos(th), yaw: Math.atan2(-Math.sin(th), -Math.cos(th))};
+});
+
+/* the walkway: intro view → works → passage → works … → a last look back */
+const KEYS = [];
+const portraitNow = () => innerWidth/innerHeight < 1.1;
+function buildKeys() {
+  KEYS.length = 0;
+  const dS = portraitNow() ? 820 : 620;
+  { const sx = hallX(0) - R*.9, sz = -380, tx = hallX(1), tz = 200; KEYS.push({x: sx, z: sz, yaw: Math.atan2(-(tx - sx), -(tz - sz)), dwell: .7, move: 1, kind: 'start'}); }
+  let lastH = 0;
+  PR.forEach((p, i) => {
+    const w = W[i];
+    if (w.h !== lastH) { KEYS.push({x: (hallX(lastH) + hallX(w.h))/2, z: 0, yaw: -Math.PI/2, dwell: 0, move: .7, kind: 'pass'}); lastH = w.h; }
+    KEYS.push({x: w.x - Math.sin(w.th)*dS, z: w.z - Math.cos(w.th)*dS, yaw: w.yaw, dwell: .55, move: .85, kind: 'work', i});
+  });
+  KEYS.push({x: hallX(lastH) + R*.45, z: -120, yaw: Math.PI/2, dwell: .5, move: 0, kind: 'end'});
+  let t = 0;
+  for (const k of KEYS) { k.t0 = t; t += k.dwell; k.t1 = t; t += k.move; k.t2 = t; }
+  return KEYS[KEYS.length-1].t1;
+}
+let TOTAL = buildKeys();
+
+let renderer, cam, scene3, curve, artMeshes = [], labelTex = [], dust, mirror;
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+function tex(c) { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
+function drawLabel(c, p) {
+  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+  const k = c.width/150; ctx.save(); ctx.scale(k, k);
+  ctx.fillStyle = '#2b2620'; ctx.font = '600 11px "Inter Tight", Archivo, sans-serif'; ctx.fillText(p.title, 0, 12);
+  ctx.fillStyle = '#7a6f62'; ctx.font = '9px "Inter Tight", Archivo, sans-serif'; ctx.fillText(p.kind, 0, 25); if (p.year) ctx.fillText(p.year, 0, 37);
+  ctx.restore();
+}
+let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+function stoneCanvas(w, h, rows, cols, base) {
+  const c = canvasOf(w, h), x = c.getContext('2d');
+  const vg = x.createLinearGradient(0, 0, 0, h);
+  [[0, base[0]], [.25, base[1]], [.7, base[2]], [1, base[3]]].forEach(([o, col]) => vg.addColorStop(o, col));
+  x.fillStyle = vg; x.fillRect(0, 0, w, h);
+  const rh = h/rows, bw = w/cols;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * bw/2;
+    for (let cx = -off; cx < w; cx += bw) {
+      const t = (rnd() - .5) * 16;
+      x.fillStyle = `rgba(${t > 0 ? '255,250,240' : '120,96,64'},${Math.abs(t)/100})`; x.fillRect(cx, r*rh, bw, rh);
+      for (let s = 0; s < 60; s++) { x.fillStyle = `rgba(110,90,60,${rnd()*.05})`; x.fillRect(cx + rnd()*bw, r*rh + rnd()*rh, 1 + rnd()*3, 1 + rnd()*2); }
+      x.fillStyle = 'rgba(130,104,72,.26)'; x.fillRect(cx, r*rh, 1.5, rh);
+    }
+    x.fillStyle = 'rgba(130,104,72,.3)'; x.fillRect(0, r*rh, w, 1.5);
+  }
+  return c;
+}
+function sunCanvas(w, h) {
+  const c = canvasOf(w, h), x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+  if ('filter' in x) x.filter = 'blur(6px)';
+  for (let i = 0; i < 14; i++) {
+    const x0 = i*w/14 + 40, top = 50 + (i % 3)*24, bw = 150, bh = h*.78, sk = 210;
+    for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 2; gx++) {
+      const pw = bw/2 - 9, ph = bh/4 - 10, px = x0 + gx*(bw/2) + gy*sk/4, py = top + gy*(bh/4);
+      x.fillStyle = 'rgba(255,214,150,.95)';
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + pw, py); x.lineTo(px + pw + sk/4, py + ph); x.lineTo(px + sk/4, py + ph); x.closePath(); x.fill();
+    }
+  }
+  return c;
+}
+function rough(geo, amt) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const v = 1 + (Math.sin(p.getX(i)*.031 + p.getY(i)*.017)*.5 + Math.sin(p.getZ(i)*.027 - p.getY(i)*.041)*.5 + (rnd() - .5)*.6) * amt; p.setX(i, p.getX(i)*v); p.setZ(i, p.getZ(i)*v); }
+  geo.computeVertexNormals(); return geo;
+}
+
+function buildMuseum() {
+  renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  renderer.setClearColor(0xeadfcd);
+  gal.prepend(renderer.domElement);
+  cam = new THREE.PerspectiveCamera(46, 1, 10, 16000); cam.rotation.order = 'YXZ';
+  scene3 = new THREE.Scene();
+  scene3.fog = new THREE.Fog(0xeadfcd, 4200, 12500);
+  scene3.add(new THREE.HemisphereLight(0xfff4e2, 0xcfb894, .78));
+  const sun = new THREE.DirectionalLight(0xffe4bb, .75); sun.position.set(-.35, 1, .55); scene3.add(sun);
+
+  const wallC = stoneCanvas(4096, 680, 9, 26, ['#b9a888', '#d3c2a4', '#ddcdb2', '#d2c0a2']);
+  const sunC = sunCanvas(4096, 680);
+  const wallBase = tex(wallC), sunBase = tex(sunC);
+  const piece = (base, rx, ox) => { const t = base.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rx; t.offset.x = ox; return t; };
+  const alpha = Math.asin(W2/R);
+
+  /* curved walls, with gaps for the passages and the garden window */
+  for (let h = 0; h < HALLS; h++) {
+    const gaps = [];
+    if (h < HALLS-1) gaps.push([Math.PI/2, alpha]);
+    if (h > 0) gaps.push([Math.PI*1.5, alpha]);
+    if (h === 1) gaps.push([Math.PI, .33]);
+    gaps.sort((a, b) => a[0] - b[0]);
+    const segs = [];
+    if (!gaps.length) segs.push([0, Math.PI*2]);
+    else gaps.forEach((g, j) => { const nx = gaps[(j+1) % gaps.length]; const s = g[0] + g[1]; let e = nx[0] - nx[1]; if (j === gaps.length-1) e += Math.PI*2; segs.push([s, e - s]); });
+    for (const [s, l] of segs) {
+      const wm = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, Math.ceil(l*40), 1, true, s, l), new THREE.MeshBasicMaterial({map: piece(wallBase, l/(Math.PI*2), s/(Math.PI*2)), side: THREE.BackSide}));
+      wm.position.set(hallX(h), (CEIL - EYE)/2, 0); scene3.add(wm);
+      const sm = new THREE.Mesh(new THREE.CylinderGeometry(R-45, R-45, H, Math.ceil(l*40), 1, true, s, l),
+        new THREE.MeshBasicMaterial({map: piece(sunBase, l/(Math.PI*2), s/(Math.PI*2)), side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .15, fog: false}));
+      sm.position.copy(wm.position); scene3.add(sm);
+    }
+    /* ceiling ring, the drum of the oculus, and the gridded skylight */
+    const cc = canvasOf(1024, 1024), cx = cc.getContext('2d');
+    const cg = cx.createRadialGradient(512, 512, 512*OC/R, 512, 512, 512);
+    cg.addColorStop(0, '#fbf3e6'); cg.addColorStop(.25, '#efe2cd'); cg.addColorStop(1, '#d6c4a6');
+    cx.fillStyle = cg; cx.fillRect(0, 0, 1024, 1024);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(OC, R + 2, 128), new THREE.MeshBasicMaterial({map: tex(cc), side: THREE.DoubleSide}));
+    ring.rotation.x = Math.PI/2; ring.position.set(hallX(h), CEIL, 0); scene3.add(ring);
+    const dc = canvasOf(16, 256), dx = dc.getContext('2d'), dgd = dx.createLinearGradient(0, 0, 0, 256);
+    dgd.addColorStop(0, '#fff8ec'); dgd.addColorStop(1, '#e7d6bb'); dx.fillStyle = dgd; dx.fillRect(0, 0, 16, 256);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(OC, OC, 200, 96, 1, true), new THREE.MeshBasicMaterial({map: tex(dc), side: THREE.BackSide}));
+    drum.position.set(hallX(h), CEIL + 100, 0); scene3.add(drum);
+    const kc = canvasOf(1024, 1024), kx = kc.getContext('2d');
+    const kg = kx.createLinearGradient(0, 0, 1024, 1024); kg.addColorStop(0, '#9fc4e6'); kg.addColorStop(1, '#d9e8f3');
+    kx.fillStyle = kg; kx.fillRect(0, 0, 1024, 1024);
+    if ('filter' in kx) kx.filter = 'blur(14px)';
+    for (let s = 0; s < 26; s++) { kx.fillStyle = `rgba(255,255,250,${.35 + rnd()*.4})`; kx.beginPath(); kx.ellipse(rnd()*1024, rnd()*1024, 40 + rnd()*120, 20 + rnd()*50, rnd()*3, 0, 7); kx.fill(); }
+    kx.filter = 'none'; kx.strokeStyle = '#6e604c'; kx.lineWidth = 7;
+    for (let g = 1; g < 8; g++) { kx.beginPath(); kx.moveTo(g*128, 0); kx.lineTo(g*128, 1024); kx.moveTo(0, g*128); kx.lineTo(1024, g*128); kx.stroke(); }
+    const sky = new THREE.Mesh(new THREE.CircleGeometry(OC, 96), new THREE.MeshBasicMaterial({map: tex(kc), fog: false}));
+    sky.rotation.x = Math.PI/2; sky.position.set(hallX(h), CEIL + 200, 0); scene3.add(sky);
+  }
+  /* the passages between halls */
+  const cxr = Math.sqrt(R*R - W2*W2);
+  for (let h = 0; h < HALLS-1; h++) {
+    const x1 = hallX(h) + cxr - 4, x2 = hallX(h+1) - cxr + 4, L = x2 - x1;
+    for (const sgn of [-1, 1]) {
+      const pm = new THREE.Mesh(new THREE.PlaneGeometry(L, H), new THREE.MeshBasicMaterial({map: piece(wallBase, L/(2*Math.PI*R), rnd())}));
+      pm.position.set((x1 + x2)/2, (CEIL - EYE)/2, sgn*W2); pm.rotation.y = sgn < 0 ? 0 : Math.PI; scene3.add(pm);
+    }
+    const pc = new THREE.Mesh(new THREE.PlaneGeometry(L + 300, 2*W2), new THREE.MeshBasicMaterial({color: 0xe3d3b8}));
+    pc.rotation.x = Math.PI/2; pc.position.set((x1 + x2)/2, CEIL, 0); scene3.add(pc);
+  }
+
+  /* glossy stone floor: a real reflection under a pale, slightly see-through surface */
+  const FX0 = -R - 300, FW_ = 2*R + 600 + (HALLS-1)*HD, FD = 2*R + 600;
+  if (THREE.Reflector) {
+    mirror = new THREE.Reflector(new THREE.PlaneGeometry(FW_, FD), {textureWidth: 1024, textureHeight: 1024, color: 0x8f8678, clipBias: .003});
+    mirror.rotation.x = -Math.PI/2; mirror.position.set(FX0 + FW_/2, -EYE - 1, 0); scene3.add(mirror);
+  }
+  const fcW = 4096, fcH = Math.round(4096*FD/FW_), fc = canvasOf(fcW, fcH), fx = fc.getContext('2d');
+  const toC = (x, z) => [(x - FX0)/FW_*fcW, (z + FD/2)/FD*fcH], sc = fcW/FW_;
+  fx.fillStyle = '#d9cab2'; fx.fillRect(0, 0, fcW, fcH);
+  for (let s = 0; s < 14000; s++) { fx.fillStyle = `rgba(${rnd() > .5 ? '255,250,240' : '120,96,64'},${rnd()*.06})`; fx.fillRect(rnd()*fcW, rnd()*fcH, 1 + rnd()*3, 1 + rnd()*3); }
+  fx.strokeStyle = 'rgba(130,104,72,.14)'; fx.lineWidth = 1.5;
+  for (let x = FX0; x < FX0 + FW_; x += 420) { const [a] = toC(x, 0); fx.beginPath(); fx.moveTo(a, 0); fx.lineTo(a, fcH); fx.stroke(); }
+  for (let z = -FD/2; z < FD/2; z += 420) { const [, b] = toC(0, z); fx.beginPath(); fx.moveTo(0, b); fx.lineTo(fcW, b); fx.stroke(); }
+  for (let h = 0; h < HALLS; h++) {
+    const [cx, cz] = toC(hallX(h), 0);
+    let g = fx.createRadialGradient(cx, cz, R*.8*sc, cx, cz, R*sc); g.addColorStop(0, 'rgba(90,70,45,0)'); g.addColorStop(1, 'rgba(90,70,45,.22)');
+    fx.fillStyle = g; fx.beginPath(); fx.arc(cx, cz, R*sc, 0, 7); fx.fill();
+    g = fx.createRadialGradient(cx, cz, 0, cx, cz, 520*sc); g.addColorStop(0, 'rgba(80,60,36,.32)'); g.addColorStop(.75, 'rgba(80,60,36,.2)'); g.addColorStop(1, 'rgba(80,60,36,0)');
+    fx.fillStyle = g; fx.beginPath(); fx.arc(cx, cz, 520*sc, 0, 7); fx.fill();
+    fx.save(); if ('filter' in fx) fx.filter = 'blur(5px)';
+    fx.translate(cx + 260*sc, cz + 360*sc); fx.rotate(-.5); fx.fillStyle = 'rgba(255,232,186,.75)';
+    for (let gx = -3; gx <= 3; gx++) for (let gz = -2; gz <= 2; gz++) { if (gx*gx/12 + gz*gz/5 > 1.1) continue; fx.fillRect(gx*118*sc - 50*sc, gz*118*sc - 50*sc, 102*sc, 102*sc); }
+    fx.restore();
+  }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(FW_, FD), new THREE.MeshBasicMaterial({map: tex(fc), transparent: !!mirror, opacity: mirror ? .6 : 1}));
+  floor.rotation.x = -Math.PI/2; floor.position.set(FX0 + FW_/2, -EYE, 0); scene3.add(floor);
+
+  /* shafts of light and drifting dust under each skylight */
+  const bc = canvasOf(64, 512), bx = bc.getContext('2d'), bg = bx.createLinearGradient(0, 0, 0, 512);
+  bg.addColorStop(0, 'rgba(255,232,195,.9)'); bg.addColorStop(1, 'rgba(255,232,195,0)'); bx.fillStyle = bg; bx.fillRect(0, 0, 64, 512);
+  const hg = bx.createLinearGradient(0, 0, 64, 0); hg.addColorStop(0, '#000'); hg.addColorStop(.25, 'rgba(0,0,0,0)'); hg.addColorStop(.75, 'rgba(0,0,0,0)'); hg.addColorStop(1, '#000');
+  bx.globalCompositeOperation = 'destination-out'; bx.fillStyle = hg; bx.fillRect(0, 0, 64, 512);
+  const beamMat = new THREE.MeshBasicMaterial({map: tex(bc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .08, side: THREE.DoubleSide, fog: false});
+  const dg = new THREE.BufferGeometry(), dp = new Float32Array(900*3);
+  for (let h = 0; h < HALLS; h++) {
+    for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(900, H*1.1), beamMat); b.position.set(hallX(h) + 120, CEIL - H*.5, 160); b.rotation.set(0, i*Math.PI/3, -.3); scene3.add(b); }
+    for (let i = h*300; i < (h+1)*300; i++) { const a = rnd()*7, r = rnd()*650; dp[i*3] = hallX(h) + Math.cos(a)*r; dp[i*3+1] = -EYE + rnd()*H; dp[i*3+2] = Math.sin(a)*r; }
+  }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  dust = new THREE.Points(dg, new THREE.PointsMaterial({color: 0xfff1d6, size: 3.2, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false})); scene3.add(dust);
+
+  /* objects in the halls */
+  const cream = new THREE.MeshStandardMaterial({color: 0xf1e7d6, roughness: .62, metalness: 0});
+  const plinth = (x, r, hgt) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hgt, 96), cream); m.position.set(x, -EYE + hgt/2, 0); scene3.add(m); return m; };
+  plinth(hallX(0), 440, 46); plinth(hallX(0), 180, 130);
+  const loop = new THREE.Curve(); loop.getPoint = t => { const a = t*Math.PI*2; return new THREE.Vector3(215*Math.sin(a)*(.52 - .48*Math.cos(a)), 330 - 315*Math.cos(a), 70*Math.sin(2*a)); };
+  const sculpt = new THREE.Mesh(new THREE.TubeGeometry(loop, 240, 62, 32, true), cream); sculpt.scale.setScalar(.78); sculpt.position.set(hallX(0), -EYE + 130, 0); sculpt.rotation.y = .5; scene3.add(sculpt);
+  if (HALLS > 1) {
+    const x1 = hallX(1);
+    [[1000, 70, 560, 0], [720, 70, 380, -50], [420, 70, 220, -90]].forEach(([w, hh, d, oz], j) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), cream); b.position.set(x1, -EYE + hh/2 + j*hh, oz); scene3.add(b); });
+    const obj = new THREE.MeshStandardMaterial({color: 0xfbf7f0, roughness: .35});
+    const v1 = new THREE.Mesh(new THREE.SphereGeometry(70, 48, 32), obj); v1.position.set(x1 - 120, -EYE + 210 + 70, -60); scene3.add(v1);
+    const v2 = new THREE.Mesh(new THREE.CylinderGeometry(42, 60, 190, 48), obj); v2.position.set(x1 + 90, -EYE + 210 + 95, -90); scene3.add(v2);
+    const v3 = new THREE.Mesh(new THREE.BoxGeometry(120, 80, 120), obj); v3.position.set(x1 + 300, -EYE + 140 + 40, 60); scene3.add(v3);
+  }
+  const stoneMat = new THREE.MeshStandardMaterial({map: tex(stoneCanvas(512, 1024, 1, 1, ['#d9c8ab', '#e6d7bf', '#d8c6a8', '#cdb999'])), roughness: .95});
+  const pillar = new THREE.Mesh(rough(new THREE.CylinderGeometry(150, 175, H, 28, 24), .12), stoneMat);
+  pillar.position.set(hallX(0) - 260, (CEIL - EYE)/2, -1020); scene3.add(pillar);
+  if (HALLS > 2) {
+    plinth(hallX(2), 360, 46);
+    const mono = new THREE.Mesh(rough(new THREE.BoxGeometry(240, 820, 150, 6, 30, 6), .1), stoneMat); mono.position.set(hallX(2), -EYE + 46 + 410, 0); mono.rotation.y = .4; scene3.add(mono);
+  }
+  /* the garden window with yellow fins (hall 2) */
+  if (HALLS > 1) {
+    const gc = canvasOf(1024, 768), gx = gc.getContext('2d'), gg = gx.createLinearGradient(0, 0, 0, 768);
+    gg.addColorStop(0, '#bcd8ec'); gg.addColorStop(.55, '#eef3e8'); gg.addColorStop(.56, '#9bb07a'); gg.addColorStop(1, '#c9c29a'); gx.fillStyle = gg; gx.fillRect(0, 0, 1024, 768);
+    if ('filter' in gx) gx.filter = 'blur(3px)';
+    for (let t = 0; t < 40; t++) { const x = rnd()*1024, y = 300 + rnd()*140, r = 40 + rnd()*90; gx.fillStyle = `rgb(${70 + rnd()*40},${110 + rnd()*40},${50 + rnd()*30})`; gx.beginPath(); gx.ellipse(x, y, r, r*1.2, 0, 0, 7); gx.fill(); }
+    const out = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2000), new THREE.MeshBasicMaterial({map: tex(gc), fog: false}));
+    out.position.set(hallX(1), 100, -R - 700); scene3.add(out);
+    const finMat = new THREE.MeshLambertMaterial({color: 0xe5a91c});
+    for (let f = -3; f <= 3; f++) { const th = Math.PI + f*.085, fin = new THREE.Mesh(new THREE.BoxGeometry(22, H, 110), finMat); fin.position.set(hallX(1) + R*Math.sin(th), (CEIL - EYE)/2, R*Math.cos(th)); fin.rotation.y = th; scene3.add(fin); }
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(980, 24, 120), new THREE.MeshLambertMaterial({color: 0x3a342c})); sill.position.set(hallX(1), -EYE + 12, -R + 20); scene3.add(sill);
+  }
+
+  /* the works: black frame, white mat, the piece, and a small label beside it */
+  /* frame moulding: a bevelled black profile with real depth (one kit per frame size) */
+  const frameMat = new THREE.MeshStandardMaterial({color: 0x1b1916, roughness: .38, metalness: .12});
+  /* a faint sheen on the glass */
+  const gc2 = canvasOf(256, 256), gx2 = gc2.getContext('2d'), glg = gx2.createLinearGradient(0, 0, 256, 256);
+  [[0, 0], [.38, 0], [.46, .55], [.56, .12], [.62, 0], [.78, .18], [.84, 0], [1, 0]].forEach(([o, a]) => glg.addColorStop(o, `rgba(255,250,240,${a})`));
+  gx2.fillStyle = glg; gx2.fillRect(0, 0, 256, 256);
+  const glassMat = new THREE.MeshBasicMaterial({map: tex(gc2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .22});
+  const kits = {};
+  const kitFor = (fw, fh) => {
+    const key = fw + 'x' + fh; if (kits[key]) return kits[key];
+    const OW = fw + 2*MAT + 2*FR, OH = fh + 2*MAT + 2*FR, MW = fw + 2*MAT, MH = fh + 2*MAT;
+    const fshape = new THREE.Shape(); fshape.moveTo(-OW/2, -OH/2); fshape.lineTo(OW/2, -OH/2); fshape.lineTo(OW/2, OH/2); fshape.lineTo(-OW/2, OH/2); fshape.lineTo(-OW/2, -OH/2);
+    const fhole = new THREE.Path(); fhole.moveTo(-MW/2, -MH/2); fhole.lineTo(-MW/2, MH/2); fhole.lineTo(MW/2, MH/2); fhole.lineTo(MW/2, -MH/2); fhole.lineTo(-MW/2, -MH/2);
+    fshape.holes.push(fhole);
+    const frameGeo = new THREE.ExtrudeGeometry(fshape, {depth: 26, bevelEnabled: true, bevelThickness: 3, bevelSize: 2.5, bevelSegments: 3, curveSegments: 1});
+    /* mat board: paper grain, a bevel-cut window and the shade of the frame lip */
+    const CW = Math.round(MW*2), CH = Math.round(MH*2), mc = canvasOf(CW, CH), mx = mc.getContext('2d');
+    mx.fillStyle = '#f3efe7'; mx.fillRect(0, 0, CW, CH);
+    for (let s = 0; s < 5000; s++) { mx.fillStyle = `rgba(${rnd() > .5 ? '255,255,255' : '120,104,80'},${rnd()*.05})`; mx.fillRect(rnd()*CW, rnd()*CH, 1 + rnd()*2, 1 + rnd()*2); }
+    const a0 = MAT*2, b0 = MAT*2, a1 = CW - MAT*2, b1 = CH - MAT*2, bv = 7;
+    const quad = (pts, c) => { mx.fillStyle = c; mx.beginPath(); pts.forEach(([x, y], j) => j ? mx.lineTo(x, y) : mx.moveTo(x, y)); mx.closePath(); mx.fill(); };
+    quad([[a0-bv, b0-bv], [a1+bv, b0-bv], [a1, b0], [a0, b0]], '#fffdf8');
+    quad([[a0-bv, b0-bv], [a0, b0], [a0, b1], [a0-bv, b1+bv]], '#faf6ee');
+    quad([[a1+bv, b0-bv], [a1+bv, b1+bv], [a1, b1], [a1, b0]], '#e4ded2');
+    quad([[a0-bv, b1+bv], [a0, b1], [a1, b1], [a1+bv, b1+bv]], '#dcd5c7');
+    const edge = (x, y, w, h, gx0, gy0, gx1, gy1, al) => { const g = mx.createLinearGradient(gx0, gy0, gx1, gy1); g.addColorStop(0, `rgba(60,45,28,${al})`); g.addColorStop(1, 'rgba(60,45,28,0)'); mx.fillStyle = g; mx.fillRect(x, y, w, h); };
+    edge(0, 0, CW, 40, 0, 0, 0, 40, .24); edge(0, 0, 26, CH, 0, 0, 26, 0, .12); edge(CW - 26, 0, 26, CH, CW, 0, CW - 26, 0, .12); edge(0, CH - 16, CW, 16, 0, CH, 0, CH - 16, .06);
+    const matMat = new THREE.MeshBasicMaterial({map: tex(mc)});
+    /* the soft shadow the frame casts on the curved wall */
+    const SW = OW + 220, SH = OH + 220, shc = canvasOf(512, 512), shx = shc.getContext('2d');
+    const fw_ = OW/SW*512, fh_ = OH/SH*512;
+    shx.shadowOffsetX = 2000; shx.shadowColor = 'rgba(45,32,18,.5)'; shx.shadowBlur = 38; shx.fillRect(256 - fw_/2 - 2000, 256 - fh_/2 + 24, fw_, fh_);
+    shx.shadowColor = 'rgba(40,28,15,.5)'; shx.shadowBlur = 8; shx.fillRect(256 - fw_/2 - 2000, 256 - fh_/2 + 5, fw_, fh_);
+    const shadowGeo = new THREE.CylinderGeometry(R - 2, R - 2, SH, 32, 1, true, Math.PI - SW/(R - 2)/2, SW/(R - 2));
+    const shadowMat = new THREE.MeshBasicMaterial({map: tex(shc), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+    return (kits[key] = {frameGeo, matMat, shadowGeo, shadowMat, MW, MH});
+  };
+  PR.forEach((p, i) => {
+    const w = W[i], fw = w.fw, fh = w.fh, K = kitFor(fw - 2*MAT - 2*FR, fh - 2*MAT - 2*FR), g = new THREE.Group(); g.position.set(hallX(w.h), 0, 0); g.rotation.y = w.th + Math.PI; scene3.add(g);
+    const CW = Math.round(fw*2.4), CH = Math.round(fh*2.4), ac = canvasOf(CW, CH), atex = tex(ac), actx = ac.getContext('2d');
+    actx.fillStyle = '#2a2a28'; actx.fillRect(0, 0, CW, CH);
+    const img = new Image();
+    img.onload = () => { const s = Math.max(CW/img.width, CH/img.height), iw = img.width*s, ih = img.height*s; actx.drawImage(img, (CW-iw)/2, (CH-ih)/2, iw, ih); atex.needsUpdate = true; };
+    img.src = artSrc(p);
+    const edgeMat = new THREE.MeshLambertMaterial({color: 0x3a342d});
+    const art = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 30), [edgeMat, edgeMat, edgeMat, edgeMat, new THREE.MeshBasicMaterial({map: atex}), edgeMat]);
+    art.position.set(0, w.ay, -R + 24); g.add(art);
+    const shade = new THREE.Mesh(K.shadowGeo, K.shadowMat); shade.position.y = w.ay; g.add(shade);
+    art.userData.i = i; artMeshes.push(art);
+    const lc = canvasOf(600, 200); drawLabel(lc, p); const lt = tex(lc); labelTex.push([lc, lt, p]);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(150, 50), new THREE.MeshBasicMaterial({map: lt, transparent: true}));
+    const lg = new THREE.Group(); lg.rotation.y = -(fw/2 + 40 + 75)/R;
+    lab.position.set(0, w.ay - fh/2 + 25, -R + 4); lg.add(lab); g.add(lg);
+  });
+  document.fonts && document.fonts.load('600 11px "Inter Tight"').then(() => labelTex.forEach(([c, t, p]) => { drawLabel(c, p); t.needsUpdate = true; }));
+}
+function buildCurve() { if (window.THREE) curve = new THREE.CatmullRomCurve3(KEYS.map(k => new THREE.Vector3(k.x, 0, k.z)), false, 'centripetal', .5); }
+if (has3D) { try { buildMuseum(); } catch (e) { console.warn(e); renderer = null; } }
+buildCurve();
+if (!renderer) gal.classList.add('flat');
+
+/* scroll choreography, in screen-heights of scrolling */
+const T0 = .25, T1 = 2.9, D0 = 3.1, D1 = 4.1, E0 = 4.1, E1 = 5.5, S = 5.5;
+const keyOfWork = i => KEYS.findIndex(k => k.kind === 'work' && k.i === i);
+const dwellU = i => { const k = KEYS[keyOfWork(i)]; return S + (k.t0 + k.t1)/2; };
+const startU = () => S + KEYS[0].dwell/2;
+const endU = () => S + TOTAL;
+const setTrack = () => { $('#track').style.height = ((endU() + 1.2)*100) + 'vh'; };
+setTrack();
+addEventListener('resize', () => { const t = TOTAL; TOTAL = buildKeys(); buildCurve(); if (t !== TOTAL) setTrack(); });
+/* walkway position (in key-index space) for u units past S */
+function along(u) {
+  if (u <= 0) return 0;
+  for (let j = 0; j < KEYS.length; j++) { const k = KEYS[j]; if (u <= k.t1) return j; if (u <= k.t2) return j + ss((u - k.t1)/(k.t2 - k.t1)); }
+  return KEYS.length - 1;
+}
+const angLerp = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI*2) + Math.PI*2) % (Math.PI*2) - Math.PI; return a + d*t; };
+
+let glide = 0;
+let glideDone = null;
+function glideToU(u, durMs, ease) {
+  const from = scrollY, to = u*innerHeight, t0 = performance.now();
+  const dur = reduce ? 1 : (durMs || Math.min(7000, 900 + Math.abs(to-from)/innerHeight*480));
+  cancelAnimationFrame(glide); if (glideDone) { glideDone(false); glideDone = null; }
+  return new Promise(res => {
+    glideDone = res;
+    const step = now => { const k = clamp((now-t0)/dur), e = ease ? ease(k) : (k < .5 ? 4*k*k*k : 1-(-2*k+2)**3/2); scrollTo(0, from + (to-from)*e); if (k < 1) glide = requestAnimationFrame(step); else { glideDone = null; res(true); } };
+    glide = requestAnimationFrame(step);
+  });
+}
+addEventListener('wheel', () => { cancelAnimationFrame(glide); if (glideDone) { glideDone(false); glideDone = null; } }, {passive: true});
+addEventListener('touchstart', () => cancelAnimationFrame(glide), {passive: true});
+
+/* the walkway map */
+const mapSvg = $('#mapSvg'), MS = 212/((HALLS-1)*HD + 2*R + 400), MX0 = 9 + (R + 200)*MS, MY0 = 40;
+const mp = (x, z) => [MX0 + x*MS, MY0 + z*MS];
+(() => {
+  let s = '';
+  for (let h = 0; h < HALLS; h++) { const [x, y] = mp(hallX(h), 0); s += `<circle cx="${x.toFixed(1)}" cy="${y}" r="${(R*MS).toFixed(1)}" fill="#f3ece1" stroke="#2b2620" stroke-width="1.4"/>`; }
+  for (let h = 0; h < HALLS-1; h++) { const [a] = mp(hallX(h) + R*.8, 0), [b] = mp(hallX(h+1) - R*.8, 0), w = W2*MS;
+    s += `<rect x="${a}" y="${MY0 - w}" width="${b - a}" height="${2*w}" fill="#f3ece1"/><path d="M${a} ${MY0 - w}H${b}M${a} ${MY0 + w}H${b}" stroke="#2b2620" stroke-width="1.4"/>`; }
+  for (let h = 0; h < HALLS; h++) { const [x, y] = mp(hallX(h), 0); s += `<circle cx="${x.toFixed(1)}" cy="${y}" r="${(170*MS + 1.5).toFixed(1)}" fill="#2b262055"/>`; }
+  s += `<path id="mPath" fill="none" stroke="#2b2620" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>`;
+  s += PR.map((p, i) => { const w = W[i], [x, y] = mp(w.x - Math.sin(w.th)*12, w.z - Math.cos(w.th)*12); return `<circle class="md" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4"/>`; }).join('');
+  s += `<g id="me"><path d="M0 0 L-9 -17 L9 -17 Z" fill="#c8682c40"/><circle r="3.6" fill="#c8682c"/></g>`;
+  mapSvg.innerHTML = s;
+})();
+function drawPath() { if (!curve) return; const pts = curve.getPoints(160).map(v => mp(v.x, v.z).map(n => n.toFixed(1)).join(' ')); $('#mPath').setAttribute('d', 'M' + pts.join('L')); }
+drawPath(); addEventListener('resize', drawPath);
+const me = $('#me'), mds = [...mapSvg.querySelectorAll('.md')];
+
+/* current work, pill and panel */
+let cur = 0, inGallery = false, pOpenIdx = -1, pageOpen = '', pT = 0;
+function showProject(i) {
+  cur = i; const p = PR[i];
+  $('#pillT').textContent = p.title;
+  $('#mapN').textContent = String(i+1).padStart(2,'0') + ' / ' + String(N).padStart(2,'0');
+  mds.forEach((d, j) => d.classList.toggle('on', j === i));
+  if (p.link) { hit.href = p.link; } else hit.removeAttribute('href');
+  hit.setAttribute('aria-label', 'Open ' + p.title);
+}
+function fillWork(i) {
+  const p = PR[i];
+  $('#pWork').hidden = false; $('#pPage').hidden = true;
+  $('#pK').textContent = p.year ? p.kind + ' · ' + p.year : p.kind; $('#pTt').textContent = p.title; $('#pL').textContent = p.text;
+  $('#pB').textContent = p.brief || ''; $('#pI').textContent = p.idea || ''; $('#pR').textContent = p.result || '';
+  const dl = $('#pDl'); dl.textContent = '';
+  for (const [k, v] of (p.facts || [])) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
+  const go = $('#pGo');
+  if (p.link) { go.href = p.link; go.textContent = 'Open project file →'; } else { go.removeAttribute('href'); go.textContent = 'Project file coming soon'; }
+  $('#pS').textContent = p.sample ? 'Sample text — replace with your own.' : p.note || '';
+  $('#pImg').src = artSrc(p); $('#pImg').alt = p.title;
+  panel.scrollTop = 0;
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function fillPage(v) {
+  $('#pWork').hidden = true; const pg = $('#pPage'); pg.hidden = false; pg.textContent = '';
+  if (v === 'collection') {
+    pg.append(el('h2', '', 'Collection'), el('p', 'lead', arranging ? 'Drag the works into the order visitors should walk them, then save. The first work hangs first in hall 1.' : N + ' works in ' + HALLS + ' halls. Pick one to walk to it.'));
+    const bar = el('div', 'cbar');
+    if (arranging) {
+      const save = el('button', 'go', 'Save order'), cancel = el('button', 'go ghost', 'Cancel');
+      save.addEventListener('click', saveOrder); cancel.addEventListener('click', () => { arranging = false; fillPage('collection'); });
+      bar.append(save, cancel); pg.append(bar);
+    } else if (artifactNS) {
+      const arr = el('button', 'go ghost', 'Arrange order'); arr.addEventListener('click', () => { arranging = true; draft = PR.map((_, i) => i); fillPage('collection'); });
+      bar.append(arr); pg.append(bar);
+    }
+    const grid = el('div', 'cgrid');
+    if (!arranging) {
+      PR.forEach((p, i) => { const b = el('button', 'citem'); const im = el('img'); im.src = artSrc(p); im.alt = ''; b.append(im, el('b', '', p.title), el('span', '', p.year ? p.kind + ', ' + p.year : p.kind)); b.addEventListener('click', () => { closePanel(true); goWork(i, true); }); grid.append(b); });
+    } else {
+      const renum = () => { draft = [...grid.children].map(c => +c.dataset.i); [...grid.children].forEach((c, k) => { c.querySelector('.num').textContent = k + 1; }); };
+      draft.forEach(i => {
+        const p = PR[i], d = el('div', 'citem arr'); d.dataset.i = i;
+        const im = el('img'); im.src = artSrc(p); im.alt = ''; im.draggable = false;
+        const up = el('button', '', '↑'), dn = el('button', '', '↓'); up.setAttribute('aria-label', 'Move ' + p.title + ' earlier'); dn.setAttribute('aria-label', 'Move ' + p.title + ' later');
+        up.addEventListener('click', () => { if (d.previousElementSibling) { grid.insertBefore(d, d.previousElementSibling); renum(); up.focus(); } });
+        dn.addEventListener('click', () => { if (d.nextElementSibling) { grid.insertBefore(d.nextElementSibling, d); renum(); dn.focus(); } });
+        const mv = el('div', 'mv'); mv.append(up, dn);
+        d.append(el('span', 'num'), im, el('b', '', p.title), el('span', '', p.kind), mv);
+        d.addEventListener('pointerdown', e => {
+          if (e.target.closest('button')) return;
+          e.preventDefault(); d.classList.add('drag');
+          const move = ev => {
+            const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.citem.arr');
+            if (!t || t === d || t.parentNode !== grid) return;
+            const r = t.getBoundingClientRect(), after = ev.clientY > r.bottom - r.height*.35 || (ev.clientY > r.top + r.height*.35 && ev.clientX > r.left + r.width/2);
+            const kids = [...grid.children], before = kids.indexOf(d) < kids.indexOf(t);
+            grid.insertBefore(d, (before || after) ? t.nextSibling : t); renum();
+          };
+          const up_ = () => { d.classList.remove('drag'); removeEventListener('pointermove', move); removeEventListener('pointerup', up_); removeEventListener('pointercancel', up_); };
+          addEventListener('pointermove', move); addEventListener('pointerup', up_); addEventListener('pointercancel', up_);
+        });
+        grid.append(d);
+      });
+      grid.append(...[]); setTimeout(renum, 0);
+    }
+    pg.append(grid);
+  } else if (v === 'about') {
+    pg.append(el('h2', '', 'About'), el('p', 'lead', "I'm Nikhil Krishna, an industrial and product designer. I work across objects, spaces, furniture and digital products."),
+      el('h4', '', 'How I work'), el('p', '', 'Sketch, foam and CAD side by side, with people and their habits at the start of every project.'),
+      el('h4', '', 'What I am looking for'), el('p', '', 'Product design roles where research, form and the finished thing all matter.'));
+    const b = el('button', 'go', 'Read my resume'); b.addEventListener('click', () => { closePanel(true); setTimeout(() => { if (!busy) { busy = true; lastFocus = document.activeElement; showSheet(true); } }, 350); });
+    pg.append(el('div', 'gap'), b, el('p', 'smp', 'Sample text — replace with your own.'));
+  } else if (v === 'contact') {
+    pg.append(el('h2', '', 'Contact'), el('p', 'lead', 'Tell me what you are working on. I usually reply within two working days.'));
+    const dl = el('dl');
+    for (const c of contacts) { const dt = el('dt', '', c.label), dd = el('dd'), a = el('a', '', c.show); a.href = c.href; if (c.k === 'linkedin') { a.target = '_blank'; a.rel = 'noopener'; } dd.append(a); dl.append(dt, dd); }
+    pg.append(dl);
+  }
+  panel.scrollTop = 0;
+}
+/* arranging the collection: only the page's owner can save */
+let arranging = false, draft = null, artifactNS = null;
+if (window.claude && window.claude.use) window.claude.use('artifact').then(a => { artifactNS = a; if (pageOpen === 'collection') fillPage('collection'); }).catch(() => {});
+let saving = false;
+async function saveOrder() {
+  if (saving || !artifactNS) return; saving = true;
+  const titles = draft.map(i => PR[i].title);
+  try {
+    const src = await (await fetch('index.html', {cache: 'no-store'})).text();
+    const block = /<script id="workOrder" type="application\/json">[\s\S]*?<\/script>/;
+    if (!block.test(src)) throw new Error('marker');
+    const out = src.replace(block, '<script id="workOrder" type="application/json">' + JSON.stringify(titles).replace(/</g, '\\u003c') + '<\/script>');
+    toast('Saving', 'Rehanging the museum in your order…', false);
+    await artifactNS.publish(out);
+  } catch (e) {
+    const m = String((e && (e.code || e.message)) || e);
+    toast('Not saved', /not_writer|not_granted/.test(m) ? 'Only the page owner can change the order.' : /conflict/.test(m) ? 'The page changed meanwhile. Open Collection and try again.' : 'Something went wrong. Please try again.', false);
+  }
+  saving = false;
+}
+let panelFocus = null;
+function showPanel(hash) {
+  panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); document.body.classList.add('pan-open');
+  document.documentElement.style.overflow = 'hidden';
+  panelFocus = document.activeElement; $('#pX').focus({preventScroll: true});
+  if (location.hash !== '#' + hash) history.replaceState(null, '', '#' + hash);
+}
+function goWork(i, open) {
+  const u = dwellU(i), far = Math.abs(scrollY/innerHeight - u) > .05;
+  if (far) glideToU(u);
+  if (open) setTimeout(() => openPanel(i), far ? Math.min(7000, 900 + Math.abs(scrollY/innerHeight - u)*480) + 150 : 0);
+}
+function openPanel(i) {
+  if (!inGallery) return;
+  if (Math.abs(scrollY/innerHeight - dwellU(i)) > .05) return goWork(i, true);
+  pOpenIdx = i; pageOpen = ''; fillWork(i); setNav('museum'); showPanel(slug(PR[i])); play('step', 0);
+}
+function openPage(v) {
+  if (v === 'museum') { closePanel(); return; }
+  if (v === 'lift') { closePanel(); glideToU(0); return; }
+  pOpenIdx = -1; pageOpen = v; fillPage(v); setNav(v); showPanel(v);
+}
+function closePanel(quiet) {
+  if (pOpenIdx < 0 && !pageOpen) return;
+  pOpenIdx = -1; pageOpen = ''; arranging = false; setNav('museum');
+  panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); document.body.classList.remove('pan-open');
+  document.documentElement.style.overflow = '';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (!quiet) (panelFocus && panelFocus.focus) ? panelFocus.focus({preventScroll: true}) : pill.focus({preventScroll: true});
+}
+function setNav(v) { mnav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function stepPanel(d) {
+  const j = (pOpenIdx + d + N) % N;
+  document.documentElement.style.overflow = ''; scrollTo(0, dwellU(j)*innerHeight); document.documentElement.style.overflow = 'hidden';
+  pOpenIdx = j; fillWork(j); history.replaceState(null, '', '#' + slug(PR[j]));
+}
+mnav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => openPage(b.dataset.v)));
+$('#pX').addEventListener('click', () => closePanel());
+$('#pPrev').addEventListener('click', () => stepPanel(-1));
+$('#pNext').addEventListener('click', () => stepPanel(1));
+$('#pGo').addEventListener('click', e => { if (!PR[pOpenIdx]?.link) { e.preventDefault(); toast(PR[pOpenIdx].title, 'Project file coming soon.', false); } });
+pill.addEventListener('click', () => openPanel(cur));
+hit.addEventListener('click', e => { e.preventDefault(); openPanel(cur); });
+$('#heroGo').addEventListener('click', () => glideToU(dwellU(0)));
+$('#mPrev').addEventListener('click', () => { const u = scrollY/innerHeight; if (u <= dwellU(0) + .05) glideToU(startU()); else glideToU(dwellU(Math.max(0, u > dwellU(cur) + .05 ? cur : cur - 1))); });
+$('#mNext').addEventListener('click', () => { const u = scrollY/innerHeight; if (u < dwellU(0) - .05) glideToU(dwellU(0)); else if (cur >= N-1 && u >= dwellU(N-1) - .05) glideToU(endU()); else glideToU(dwellU(u < dwellU(cur) - .05 ? cur : cur + 1)); });
+mds.forEach(d => d.addEventListener('click', () => goWork(+d.dataset.i)));
+addEventListener('keydown', e => {
+  if (dlg.classList.contains('open')) return;
+  if (pOpenIdx >= 0 || pageOpen) {
+    if (e.key === 'Escape') closePanel();
+    if (pOpenIdx >= 0 && e.key === 'ArrowRight') stepPanel(1);
+    if (pOpenIdx >= 0 && e.key === 'ArrowLeft') stepPanel(-1);
+    if (e.key === 'Tab') { const f = [...panel.querySelectorAll('button:not([hidden]),a[href]')].filter(x => x.offsetParent); if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length-1]) { e.preventDefault(); f[0].focus(); } }
+    return;
+  }
+  if (!inGallery) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); $('#mNext').click(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); $('#mPrev').click(); }
+});
+/* links such as #work-unblock, #about or #contact open straight onto that view */
+function fromHash() {
+  const hsh = location.hash.slice(1); if (!hsh) return false;
+  const i = PR.findIndex(p => slug(p) === hsh);
+  if (i >= 0) { scrollTo(0, dwellU(i)*innerHeight); uS = dwellU(i); setTimeout(() => openPanel(i), 700); return true; }
+  if (['collection', 'about', 'contact'].includes(hsh)) { scrollTo(0, startU()*innerHeight); uS = startU(); setTimeout(() => openPage(hsh), 700); return true; }
+  return false;
+}
+setTimeout(fromHash, 50);
+addEventListener('hashchange', () => { if (!location.hash) closePanel(); else fromHash(); });
+
+/* click a work to walk to it, or open it if it is in front of you */
+const ray = renderer ? new THREE.Raycaster() : null, ndc = renderer ? new THREE.Vector2() : null;
+function pick(e) {
+  if (!ray || !inGallery) return -1;
+  ndc.set(e.clientX/innerWidth*2 - 1, -(e.clientY/innerHeight)*2 + 1); ray.setFromCamera(ndc, cam);
+  const h = ray.intersectObjects(artMeshes)[0]; return h ? h.object.userData.i : -1;
+}
+gal.addEventListener('pointermove', e => { gal.style.cursor = pick(e) >= 0 ? 'pointer' : ''; });
+gal.addEventListener('click', e => { const i = pick(e); if (i < 0) return; if (pOpenIdx >= 0 || pageOpen) { closePanel(true); goWork(i); return; } if (i === cur && atWork) openPanel(i); else goWork(i); });
+
+/* footsteps for the walk */
+sfx.step = alt => { tone(alt ? 78 : 92, .14, .1, 'sine'); hiss(.1, alt ? 700 : 820, 380, .045, 1.4); };
+
+let uS = 0, pTravel = 0, pOpen = 0, pFloor = 6, m = 0, lastFl = 0, stepAcc = 0, stepN = 0, bobPh = 0, viewHidden = false, rw = 0, rh = 0, atWork = false;
+const V3 = renderer ? new THREE.Vector3() : null, PV = renderer ? new THREE.Vector3() : null, LP = renderer ? new THREE.Vector3() : null;
+let lastPos = null;
+/* ======= riding the lift with the floor buttons ======= */
+const BM = {on: false, busy: false, f: 6, open: 0, at: 6, target: 6, jt: 0, ja: 0};
+sfx.clunk = () => { tone(56, .32, .17, 'triangle'); tone(112, .12, .05, 'sine'); hiss(.28, 260, 110, .07, 1.1); };
+const fscene = $('#fscene');
+const FLOORS = Object.fromEntries(floors.map(([n, name, sub]) => [n, {name, sub}]));
+const liftEase = k => { const a = .28, v = 1/(1 - a); return k < a ? .5*v*k*k/a : k > 1 - a ? 1 - .5*v*(1 - k)*(1 - k)/a : .5*v*a + v*(k - a); };
+const tween = (set, a, b, dur, ease) => new Promise(res => {
+  if (reduce || dur < 20) { set(b); return res(); }
+  const t0 = performance.now();
+  const step = now => { const k = clamp((now - t0)/dur), e = ease ? ease(k) : k < .5 ? 4*k*k*k : 1 - (-2*k + 2)**3/2; set(a + (b - a)*e); if (k < 1) requestAnimationFrame(step); else res(); };
+  requestAnimationFrame(step);
+});
+const pause = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+function lockScroll(on) { document.documentElement.style.overflow = on ? 'hidden' : ''; }
+function fillScene(n) {
+  const fdat = FLOORS[n] || {name: '', sub: ''};
+  $('#fsNum').textContent = String(n).padStart(2, '0'); $('#fsName').textContent = fdat.name; $('#fsSub').textContent = fdat.sub;
+  fscene.classList.toggle('room3', n === 3);
+  if (n === 3) { pgT = 0; PG.p = 0; pgRender(); PG.photos.forEach(ph => { const i = new Image(); i.src = ph.src; }); }
+  const acts = $('#fsActs'); acts.textContent = '';
+  const btn = (label, fn, ghost) => { const b = document.createElement('button'); b.textContent = label; if (ghost) b.className = 'ghost'; b.addEventListener('click', fn); acts.append(b); };
+  if (n === 1) {
+    $('#fsNote').textContent = 'Welcome in. Take my resume from the holder, or ride down to see the work.';
+    btn('Take my resume', () => { if (!busy && !dlg.classList.contains('open')) openResume(); });
+    btn('Go to 02 · Object Archive', () => rideTo(2), true);
+  } else {
+    $('#fsNote').textContent = 'This floor is still being set up. The work is waiting on 02.';
+    btn('Go to 02 · Object Archive', () => rideTo(2));
+  }
+}
+/* a floor's place on the scroll ride (06 at the top … 02 at the bottom) */
+function uForFloor(f) {
+  const y = clamp((6 - f)/4); let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi)/2; if (ss(mid) < y) lo = mid; else hi = mid; }
+  return T0 + lo*(T1 - T0);
+}
+let callFloor = null;
+addEventListener('wheel', () => { if (!BM.on) callFloor = null; }, {passive: true});
+addEventListener('touchstart', () => { if (!BM.on) callFloor = null; }, {passive: true});
+const curFloorF = () => BM.on ? BM.f : 6 - ss(seg(uS, T0, T1))*4;
+/* leave a floor's own space: shut the doors and hand the lift back to the scroll */
+async function leaveScene() {
+  if (!BM.on) return;
+  BM.busy = true;
+  if (BM.open > 0) await tween(v => BM.open = v, BM.open, 0, 1300*BM.open);
+  if (BM.f < 2) {                       /* coming up from the Lobby */
+    BM.target = 2; await pause(350); play('clunk'); BM.jt = performance.now(); BM.ja = -1;
+    await tween(v => BM.f = v, BM.f, 2, 2200, liftEase); BM.f = 2;
+  }
+  BM.busy = false;
+  handover(uForFloor(BM.f));
+}
+/* floor buttons: a short wait, the doors shut, the car travels straight to the floor you pressed
+   (window light streaming past, easing in and out), stops with a ding, and opens on exactly that floor */
+const cut = $('#cut');
+async function rideTo(n) {
+  if (BM.busy || dlg.classList.contains('open')) return;
+  const atDoors02 = !BM.on && uS >= D0 - .05 && uS <= E0 + .05;
+  if (BM.on && BM.at === 1 && n === 1) return;           /* already in the Lobby */
+  if (BM.on ? BM.at === n && BM.open > .5 : n === 2 && atDoors02 && uS >= D1 - .05) return;   /* already there, doors open */
+  callFloor = n; BM.busy = true;                           /* the button lights */
+  if (BM.on) BM.target = n;
+  await pause(2000);                                       /* a 2 second wait before the lift answers */
+  /* inside the museum: a quick cut back to the lift doorway on 02 */
+  if (!BM.on && uS > E0 + .05) {
+    closePanel(true);
+    await tween(v => cut.style.opacity = v, 0, 1, 300);
+    cancelAnimationFrame(glide); scrollTo(0, D1*innerHeight); uS = D1;
+    await pause(120);
+    tween(v => cut.style.opacity = v, 1, 0, 420);
+  }
+  /* parked at a floor: the doors shut first */
+  if (BM.on && BM.open > 0) await tween(v => BM.open = v, BM.open, 0, 1400*BM.open);
+  const f0 = BM.on ? BM.f : (uS > D0 - .05 ? 2 : curFloorF());
+  const floorDur = d => 600 + Math.abs(d)*2000;            /* about 2 seconds a floor */
+  if (n >= 2 && f0 >= 2 - .01) {
+    /* 02–06: the very same ride as scrolling, played on the scroll track */
+    if (BM.on) { handover(uForFloor(f0)); BM.busy = true; }
+    const u = n === 2 ? D1 : uForFloor(n);
+    const extra = (uS > D0 ? 1500 : 0) + (n === 2 ? 1800 : 0);
+    const ok = await glideToU(u, floorDur(f0 - n) + extra, liftEase);
+    if (!ok) { BM.busy = false; return; }                  /* you scrolled during the ride: the scroll takes over */
+    if (n === 2) { BM.busy = false; callFloor = null; return; }   /* 02: doors open on the Object Archive, exactly as scrolling */
+    setTimeout(() => play('ding'), 150);
+  } else {
+    /* to or from 01, below the scroll track: the same lights and motion, driven directly */
+    if (!BM.on && uS > D0 - .05) { const ok = await glideToU(uForFloor(2), 1500, liftEase); if (!ok) { BM.busy = false; return; } }
+    const from = BM.on ? BM.f : curFloorF();
+    BM.on = true; BM.f = from; BM.open = 0; BM.target = n; lockScroll(true);
+    await tween(v => BM.f = v, from, n, floorDur(from - n), liftEase);
+    BM.f = n;
+    setTimeout(() => play('ding'), 150);
+    if (n === 2) {
+      await pause(600); BM.at = 2;
+      handover(uForFloor(2)); BM.busy = true;
+      await glideToU(D1, 1800, liftEase);
+      BM.busy = false; callFloor = null; return;
+    }
+  }
+  /* park on this floor and open the doors onto it */
+  BM.on = true; BM.f = n; BM.at = n; BM.target = n; BM.open = 0; lockScroll(true);
+  if (n === 1) { BM.busy = false; return; }                 /* the Lobby: the doors stay shut */
+  fillScene(n);
+  await pause(900);
+  await tween(v => BM.open = v, 0, 1, 1800);
+  BM.busy = false;
+}
+function handover(u) {
+  BM.on = false; lockScroll(false); ledA.textContent = '•';
+  scrollTo(0, u*innerHeight); uS = u;
+  pTravel = ss(seg(u, T0, T1)); pOpen = ss(seg(u, D0, D1));
+}
+/* while parked at a floor, scrolling carries on the ride: down to 02, up to 06 */
+let touchY = null;
+const intent = dir => { if (!BM.on || BM.busy || dlg.classList.contains('open')) return; if (BM.at === 3 && BM.open >= 1) return; leaveScene(); };
+/* ======= 03 · The Playground: through the camera's viewfinder =======
+   Doors open onto the camera room. Scroll and you walk up to the camera on its plinth, close in on it,
+   and go right through the viewfinder; then each scroll takes the next photograph, with a shutter. */
+const PG = {
+  photos: [
+    /* from the Playground page of the portfolio, in its order; all landscape, filling the viewfinder */
+    {src: 'pg-photo-01.jpg'}, {src: 'pg-photo-02.jpg'}, {src: 'pg-photo-03.jpg'}, {src: 'pg-photo-04.jpg'},
+    {src: 'pg-photo-05.jpg?v=2'}, {src: 'pg-photo-06.jpg'}, {src: 'pg-photo-07.jpg?v=2'}, {src: 'pg-photo-08.jpg?v=2'}
+  ],
+  p: 0, i: 0, busy: false, on: false
+};
+const R_CAM = 5.37;                                         /* the camera on the plinth vs. the close-up */
+const A_ROOM = [625.5/1254, 685/1254], A_CAM = [596.7/1254, 526.7/1254];   /* the viewfinder glass in each picture */
+const G_W = 60/1254, G_H = 40/1254;                         /* the glass, in the close-up */
+const pg = $('#pg'), pgRoom = $('#pgRoom'), pgCam = $('#pgCam'), pgVF = $('#pgVF'), pgWin = $('#pgWin'), pgPhoto = $('#pgPhoto'), pgPhotoB = $('#pgPhotoB'),
+      pgFlash = $('#pgFlash'), pgHint = $('#pgHint'), pgNum = $('#pgNum'), pgCap = $('#pgCap'), pgCapBox = $('.pg-cap');
+sfx.shutter = () => {
+  hiss(.035, 5200, 2600, .32, .7); tone(2400, .018, .06, 'square');             /* first curtain */
+  hiss(.05, 3800, 1500, .24, .8, .085); tone(160, .07, .09, 'triangle', .085);  /* second curtain + mirror slap */
+  hiss(.22, 900, 1700, .05, 1.2, .3);                                          /* film advance */
+};
+const easeIO = k => k < .5 ? 4*k*k*k : 1 - (-2*k + 2)**3/2;
+const easeS = k => k*k*(3 - 2*k);
+const pgSet = (img, i) => { const src = PG.photos[i].src; if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; } };
+function pgShow(i) { pgSet(pgPhoto, i); }
+/* between photographs: f runs 0 … N-1; the next picture dissolves in over the current one as you scroll */
+let pgNumI = -1;
+function pgPhotos(f) {
+  const N = PG.photos.length, i = Math.min(N - 1, Math.max(0, Math.floor(f))), fr = i >= N - 1 ? 0 : f - i, k = easeS(fr);
+  pgSet(pgPhotoB, i); pgSet(pgPhoto, Math.min(N - 1, i + 1));
+  /* the outgoing frame drifts a touch closer as it fades, the incoming one settles from slightly wide */
+  pgPhotoB.style.transform = `scale(${(1 + .045*k).toFixed(4)})`;
+  pgPhoto.style.transform = `scale(${(1.045 - .045*k).toFixed(4)})`;
+  pgPhoto.style.opacity = k.toFixed(3);
+  pgWin.style.setProperty('--dip', (Math.sin(Math.PI*fr)*.28).toFixed(3));   /* a soft exposure dip mid-change */
+  const n = Math.round(f);
+  if (n !== pgNumI) { pgNumI = n; pgNum.textContent = String(n + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'); }
+}
+/* the finished viewfinder window */
+const pgFinal = () => { const vw = innerWidth, vh = innerHeight, W = Math.min(vw*.84, vh*1.12, (vh - 120)*4/3); return {x: (vw - W)/2, y: (vh - W*.75)/2, w: W, h: W*.75}; };
+function pgRender() {
+  const p = Math.min(1, PG.p), vw = innerWidth, vh = innerHeight, S = Math.max(vw, vh);
+  if (p <= 0) { if (PG.on) { PG.on = false; pg.classList.remove('on'); } return; }
+  if (!PG.on) { PG.on = true; pg.classList.add('on'); }
+  const F = pgFinal();
+  /* 1 · out of the doorway: the room grows from exactly where the doors frame it to the whole screen */
+  const d = doorway.getBoundingClientRect(), dm = Math.max(d.width, d.height);
+  const o = easeS(seg(p, 0, .14));
+  pg.style.clipPath = o >= 1 ? 'none' : `inset(${(d.top*(1-o)).toFixed(1)}px ${((vw - d.right)*(1-o)).toFixed(1)}px ${((vh - d.bottom)*(1-o)).toFixed(1)}px ${(d.left*(1-o)).toFixed(1)}px)`;
+  const zA = dm/S, txA = d.left + (d.width - dm)/2, tyA = d.top + (d.height - dm)/2;
+  const txB = (vw - S)/2, tyB = (vh - S)/2;
+  let zr = zA + (1 - zA)*o;
+  const tx0 = txA + (txB - txA)*o, ty0 = tyA + (tyB - tyA)*o;
+  /* 2 · one unbroken push in, at an even pace (logarithmic), ending with the glass exactly the size of the window */
+  const zEnd = F.w/(G_W*S)*R_CAM;
+  const kz = seg(p, .1, 1), zoom = Math.exp(Math.log(zEnd)*kz);
+  const nx = tx0 + A_ROOM[0]*S*zr, ny = ty0 + A_ROOM[1]*S*zr;
+  const kc = easeS(seg(p, .1, .5));
+  const Px = nx + (vw/2 - nx)*kc, Py = ny + (vh/2 - ny)*kc;
+  zr *= zoom;
+  const zc = zr/R_CAM;
+  const cx = Px - A_CAM[0]*S*zc, cy = Py - A_CAM[1]*S*zc;
+  pgRoom.style.transform = `translate3d(${(Px - A_ROOM[0]*S*zr).toFixed(2)}px,${(Py - A_ROOM[1]*S*zr).toFixed(2)}px,0) scale(${zr.toFixed(5)})`;
+  pgCam.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) scale(${zc.toFixed(5)})`;
+  pgRoom.style.width = pgRoom.style.height = pgCam.style.width = pgCam.style.height = S + 'px';
+  /* the room dissolves into the close-up of the same camera, lined up on the glass */
+  const cf = easeS(seg(p, .39, .49));
+  pgCam.style.opacity = cf.toFixed(3); pgRoom.style.visibility = cf >= 1 ? 'hidden' : '';
+  /* a soft rack-focus while one picture hands over to the other */
+  const bl = Math.sin(Math.PI*seg(p, .37, .51))*2;
+  const fl = bl > .05 ? `blur(${bl.toFixed(2)}px)` : '';
+  pgRoom.style.filter = fl; pgCam.style.filter = fl;
+  /* 3 · the picture is already there inside the glass, and opens out into the viewfinder */
+  const gx = cx + (A_CAM[0] - G_W/2)*S*zc, gy = cy + (A_CAM[1] - G_H/2)*S*zc, gw = G_W*S*zc, gh = G_H*S*zc;
+  const b = easeS(seg(p, .72, 1));
+  const wx = gx + (F.x - gx)*b, wy = gy + (F.y - gy)*b, ww = gw + (F.w - gw)*b, wh = gh + (F.h - gh)*b;
+  pgWin.style.transform = `translate3d(${wx.toFixed(2)}px,${wy.toFixed(2)}px,0)`;
+  pgWin.style.setProperty('--ws', ww.toFixed(1) + 'px');
+  pgWin.style.width = ww.toFixed(2) + 'px'; pgWin.style.height = wh.toFixed(2) + 'px';
+  const reveal = easeS(seg(p, .5, .84));
+  pgWin.style.opacity = reveal.toFixed(3);
+  if (PG.p < 1) {                                            /* on the way in: the first photograph, settling */
+    pgSet(pgPhotoB, 0); pgPhoto.style.opacity = 0; pgWin.style.setProperty('--dip', 0);
+    pgPhotoB.style.transform = `scale(${(1.18 - .18*easeS(seg(p, .5, 1))).toFixed(4)})`;
+    if (pgNumI !== 0) { pgNumI = 0; pgNum.textContent = '01 / ' + String(PG.photos.length).padStart(2, '0'); }
+  } else pgPhotos(PG.p - 1);
+  pgWin.style.setProperty('--gl', (1 - easeS(seg(p, .6, 1))).toFixed(3));     /* glass reflection clears */
+  /* the camera around the glass settles into the dark of the eyepiece */
+  pgVF.style.opacity = easeS(seg(p, .8, 1)).toFixed(3);
+  pgCapBox.style.opacity = seg(p, .95, 1).toFixed(3);
+}
+function pgTo(target, dur) {
+  PG.busy = true;
+  return tween(v => { PG.p = v; pgRender(); }, PG.p, target, dur, k => 1 - Math.pow(1 - easeIO(k), 1)).then(() => { PG.p = target; pgRender(); PG.busy = false; });
+}
+function pgFlashNow() {
+  play('shutter');
+  pgFlash.animate([{opacity: 0}, {opacity: 1, offset: .12}, {opacity: 1, offset: .32}, {opacity: 0}], {duration: reduce ? 1 : 520, easing: 'ease-out'});
+}
+/* one scroll track for the whole floor: 0 → 1 zooms into the camera, 1 → N moves through the photographs.
+   Scroll down to go forward, up to go back; all the way up returns you to the lift doors. */
+let pgT = 0, pgLast = 0, pgLock = false, pgShot = -1;
+const pgActive = () => BM.on && BM.at === 3 && BM.open >= 1 && !BM.busy && !dlg.classList.contains('open') && !PG.busy;
+const pgMax = () => PG.photos.length;                       /* 1 + (N - 1) */
+(function pgLoop() {
+  if (!PG.busy) {
+    /* when the scrolling rests between two photographs, settle onto the nearer one */
+    if (pgT > 1 && performance.now() - pgLast > 170) { const r = Math.round(pgT); if (Math.abs(r - pgT) > 1e-4) pgT += (r - pgT)*.22; if (Math.abs(r - pgT) < 2e-3) pgT = r; }
+    if (Math.abs(pgT - PG.p) > 1e-4) {
+      PG.p += (pgT - PG.p)*(reduce ? 1 : .1);
+      if (Math.abs(pgT - PG.p) < 4e-4) PG.p = pgT;
+      pgRender();
+    }
+    /* the shutter fires on arriving at the first picture and on each new one, both directions */
+    const shot = PG.p >= .995 ? Math.round(PG.p - 1) : -1;
+    if (shot !== pgShot) { if (shot >= 0 && BM.at === 3) play('shutter'); pgShot = shot; }
+  }
+  requestAnimationFrame(pgLoop);
+})();
+function pgScrub(dv) {
+  if (!pgActive()) return;
+  if (pgT <= 0 && PG.p < .01 && dv < 0) {                   /* at the doors: a fresh scroll up leaves the floor */
+    if (pgLock) return;
+    pgLock = true; leaveScene(); return;
+  }
+  pgT = clamp(pgT + dv, 0, pgMax());
+  if (pgT <= 0) pgLock = true;                              /* reaching the doors needs a fresh scroll to leave */
+}
+/* scroll speed: the zoom takes about three screens; each photograph about one */
+const pgRate = dir => (pgT > 1 || (pgT >= 1 && dir > 0)) ? 1/0.95 : 1/3.2;
+addEventListener('wheel', e => {
+  const now = performance.now(); if (now - pgLast > 260) pgLock = false; pgLast = now;
+  pgScrub(e.deltaY/innerHeight*pgRate(Math.sign(e.deltaY)));
+}, {passive: true});
+let pgTY = null;
+addEventListener('touchstart', e => { pgTY = e.touches[0].clientY; pgLock = false; }, {passive: true});
+addEventListener('touchmove', e => {
+  if (pgTY == null) return;
+  const y = e.touches[0].clientY, d = pgTY - y; pgTY = y; pgLast = performance.now();
+  pgScrub(d/innerHeight*pgRate(Math.sign(d))*2);
+}, {passive: true});
+addEventListener('keydown', e => {
+  if (!pgActive()) return;
+  const down = ['ArrowDown', 'PageDown', ' '].includes(e.key), up = ['ArrowUp', 'PageUp'].includes(e.key);
+  if (!down && !up) return;
+  e.preventDefault(); pgLock = false; pgLast = performance.now();
+  if (pgT >= 1 && !(up && pgT <= 1)) pgT = clamp(Math.round(pgT) + (down ? 1 : -1), 1, pgMax());
+  else pgScrub(down ? .2 : -.2);
+});
+async function pgExit() {
+  if (PG.p <= 0 || PG.busy) return;
+  pgT = 0;
+  await pgTo(0, 2600 + Math.min(2, PG.p - 1)*600);
+  pgT = 0;
+}
+
+/* 02 · at the end of the walkway, one more scroll walks you back into the lift */
+const galHint = $('#galHint');
+let backBusy = false, galLast = 0, galTY = null;
+const galAtEnd = () => !BM.on && !backBusy && scrollY/innerHeight >= endU() - .03 && pOpenIdx < 0 && !pageOpen && !dlg.classList.contains('open');
+async function museumToLift() {
+  if (backBusy) return;
+  backBusy = true; closePanel(true);
+  await tween(v => cut.style.opacity = v, 0, 1, 380);
+  cancelAnimationFrame(glide); scrollTo(0, (E0 + .8)*innerHeight); uS = E0 + .8;
+  await pause(150);
+  tween(v => cut.style.opacity = v, 1, 0, 520);
+  await glideToU(D1, 2200, liftEase);                       /* step back through the doors, into the car */
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  backBusy = false;
+}
+addEventListener('wheel', e => {
+  const now = performance.now(), quiet = now - galLast > 300; galLast = now;
+  if (e.deltaY > 0 && quiet && galAtEnd()) museumToLift();
+}, {passive: true});
+addEventListener('touchstart', e => { galTY = galAtEnd() ? e.touches[0].clientY : null; }, {passive: true});
+addEventListener('touchmove', e => { if (galTY != null && galTY - e.touches[0].clientY > 50) { galTY = null; museumToLift(); } }, {passive: true});
+addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key) && galAtEnd()) { e.preventDefault(); museumToLift(); } });
+setInterval(() => { galHint.classList.toggle('on', galAtEnd()); }, 200);
+$('#pgBack').addEventListener('click', () => pgExit());
+addEventListener('keydown', e => { if (e.key === 'Escape' && PG.p > 0) pgExit(); });
+addEventListener('resize', () => { if (PG.p > 0) pgRender(); });
+/* show the hint while you stand at the open doors on 03 */
+setInterval(() => { pgHint.classList.toggle('on', BM.on && BM.at === 3 && BM.open >= 1 && !BM.busy && PG.p <= 0); }, 200);
+
+addEventListener('wheel', e => { if (Math.abs(e.deltaY) > 4) intent(Math.sign(e.deltaY)); }, {passive: true});
+addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, {passive: true});
+addEventListener('touchmove', e => { if (touchY == null) return; const d = touchY - e.touches[0].clientY; if (Math.abs(d) > 30) { intent(Math.sign(d)); touchY = null; } }, {passive: true});
+addEventListener('keydown', e => { if (!BM.on) return; if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); intent(1); } if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); intent(-1); } });
+
+let pFF = 6, passT = -1e9;
+function frame(t) {
+  const vw = innerWidth, vh = innerHeight;
+  const uT = scrollY / vh;
+  uS += (uT - uS) * (reduce ? 1 : .075); if (Math.abs(uT - uS) < 1e-4) uS = uT;
+  const U = uS;
+  let travel = ss(seg(U, T0, T1)), open = ss(seg(U, D0, D1)), enter = seg(U, E0, E1);
+  const k = parseFloat(stage.style.getPropertyValue('--k')) || 1;
+  /* where the car is: from the scroll, or from a floor-button ride */
+  const FF = BM.on ? BM.f : 6 - travel*4;
+  if (BM.on) { open = BM.open; enter = 0; }
+  const dF = FF - pFF, moving = Math.abs(dF) > 1e-5 && (BM.on ? Math.abs(FF - Math.round(FF)) > 1e-3 || BM.busy : travel > 0 && travel < 1);
+  m += ((moving ? clamp(Math.abs(dF)*65) : 0) - m) * .12;   /* the same light for scrolling and for the buttons */
+
+  /* LED + lift sounds */
+  const fl = BM.on ? Math.min(6, Math.max(1, dF < 0 ? Math.ceil(FF - 2e-3) : Math.floor(FF + 2e-3))) : Math.max(2, Math.ceil(FF - 2e-3));
+  if (fl !== pFloor) { ledN.textContent = '0'+fl; play('tick'); if (moving) passT = t; }
+  { const lf = BM.on ? BM.target : callFloor != null ? callFloor : (travel > 0 ? 2 : 6); if (rings.lit !== lf) { if (rings[rings.lit]) rings[rings.lit].classList.remove('lit'); rings[lf].classList.add('lit'); rings.lit = lf; } }
+  if (BM.on ? Math.abs(FF - BM.target) < 1e-3 && !moving : travel >= 1) ledA.textContent = '•';
+  else if (Math.abs(dF) > 1e-5) ledA.textContent = dF < 0 ? '↓' : '↑';
+  if (!BM.on && pTravel < 1 && travel >= 1) setTimeout(() => play('ding'), 140);
+  if (pOpen === 0 && open > 0) play('door', true);
+  if (pOpen === 1 && open < 1) play('door', false);
+
+  /* doors */
+  doorL.style.transform = `translateX(${-open*101}%)`; doorR.style.transform = `translateX(${open*101}%)`;
+  doorway.style.setProperty('--o', Math.min(1, open*5));
+  spill.style.opacity = (open*.75).toFixed(3);
+
+  /* stepping out: the lift rushes past and fades */
+  const ez = seg(U, E0, E0 + 1);
+  stage.style.setProperty('--zoom', (1 + open*.05 + ez*ez*3.4).toFixed(4));
+  const fade = seg(U, E0 + .55, E0 + .98);
+  view.style.opacity = (1 - fade).toFixed(3);
+  const hideView = fade >= 1;
+  if (hideView !== viewHidden) { viewHidden = hideView; view.style.visibility = hideView ? 'hidden' : ''; }
+
+  /* passing light in the lift */
+  const Pp = 260*k, cyc = (6 - FF)*2.5;
+  win.style.setProperty('--wy', (-(cyc % 1)*Pp).toFixed(1)+'px');
+  win.style.opacity = moving ? (.3 + .7*m).toFixed(3) : 0;
+  sweep.style.translate = '0 ' + (((1-(((6 - FF)*1.25)%1 + 1)%1)*1.5 - .5)/.45*100).toFixed(1) + '%';
+  sweep.style.opacity = (m*.9).toFixed(3);
+  if (!reduce) {
+    const px = (t - passT)/1000, pass = px < .7 ? Math.exp(-px*6)*(1 - Math.exp(-px*40)) : 0;
+    ceil.style.opacity = Math.min(1, m*.35*(.75 + .25*Math.sin(t/37)) + pass*.55).toFixed(3);
+    win.style.filter = pass > .02 ? 'brightness(' + (1 + pass*.9).toFixed(2) + ')' : '';
+    if (m > .2 && t - lastFl > 380 && Math.random() < .05 + m*.1) {
+      lastFl = t; flick.style.opacity = (.07 + Math.random()*.15).toFixed(2);
+      setTimeout(() => { flick.style.opacity = 0; }, 55 + Math.random()*80);
+    }
+    stage.style.setProperty('--sx', (Math.sin(t/83)*m*.9*k).toFixed(2)+'px');
+    const jx = (performance.now() - BM.jt)/1000, jolt = BM.jt && jx < 1.2 ? BM.ja*Math.sin(jx*Math.PI*3.2)*Math.exp(-3.6*jx)*5 : 0;
+    stage.style.setProperty('--sy', (Math.sin(t/47)*m*1.6*k + jolt*k).toFixed(2)+'px');
+  }
+  if (AC) { const on = soundOn ? 1 : 0; humG.gain.setTargetAtTime(m*.11*on, AC.currentTime, .08); rumbleG.gain.setTargetAtTime(m*.06*on, AC.currentTime, .08); }
+  if (open > 0 && ez < .3 && view.classList.contains('pan')) {
+    const tgt = stage.offsetWidth*(830/IW) - vw/2;
+    view.scrollLeft += (tgt - view.scrollLeft) * .08 * open;
+  }
+
+  /* the museum */
+  /* behind the doors: the museum on 02, a floor's own space anywhere else */
+  const sceneOn = BM.on && BM.at !== 2 && open > 0;
+  fscene.classList.toggle('on', sceneOn);
+  if (sceneOn) fscene.style.setProperty('--so', seg(open, .45, 1).toFixed(3));
+  const sceneLive = sceneOn && open > .9 && !BM.busy;
+  if (doorway.classList.contains('live') !== sceneLive) doorway.classList.toggle('live', sceneLive);
+  const galOn = open > 0 && !sceneOn;
+  gal.style.visibility = galOn ? 'visible' : 'hidden';
+  if (galOn) {
+    const idx = along(U - S), ki = Math.floor(idx), kf = idx - ki, kA = KEYS[ki], kB = KEYS[Math.min(KEYS.length-1, ki + 1)];
+    atWork = kf < .001 && kA.kind === 'work' && U >= S;
+    /* nearest work along the walkway */
+    let best = 0, bd = 1e9; KEYS.forEach((kk, j) => { if (kk.kind === 'work' && Math.abs(j - idx) < bd) { bd = Math.abs(j - idx); best = kk.i; } });
+    if (best !== cur) showProject(best);
+    const nowIn = U > S - .3;
+    if (nowIn !== inGallery) { inGallery = nowIn; for (const e of [pill, map, mnav, brand, hero]) e.classList.toggle('on', nowIn); if (!nowIn) closePanel(true); }
+    const atStart = idx < .35;
+    hero.classList.toggle('show', inGallery && atStart && pOpenIdx < 0 && !pageOpen);
+    pill.classList.toggle('hide', atStart);
+
+    if (renderer && curve) {
+      if (vw !== rw || vh !== rh) { rw = vw; rh = vh; renderer.setSize(vw, vh, false); }
+      /* position on the walkway */
+      curve.getPoint(Math.min(1, idx/(KEYS.length-1)), PV);
+      let yaw = angLerp(kA.yaw, kB.yaw, kf);
+      /* coming out of the lift: start a step behind the intro view */
+      const ee = ss(enter), K0 = KEYS[0];
+      if (U < S) { PV.set(hallX(0) - R + 80 + (K0.x - (hallX(0) - R + 80))*ee, 0, K0.z*ee); yaw = angLerp(-Math.PI/2, K0.yaw, ee); }
+      /* opening a work: walk up close to it */
+      pT += ((pOpenIdx >= 0 ? 1 : 0) - pT) * (reduce ? 1 : .065);
+      const pe = ss(clamp(pT));
+      if (pe > 0 && pOpenIdx >= 0 || pe > .001) {
+        const w = W[pOpenIdx >= 0 ? pOpenIdx : cur], dC = (portraitNow() ? 640 : 520) * (w.fw > 400 ? 1.22 : 1);
+        LP.set(w.x - Math.sin(w.th)*dC, 0, w.z - Math.cos(w.th)*dC);
+        PV.lerp(LP, pe); yaw = angLerp(yaw, w.yaw, pe);
+      }
+      const dist = lastPos ? Math.hypot(PV.x - lastPos.x, PV.z - lastPos.z) : 0;
+      lastPos = lastPos || new THREE.Vector3(); lastPos.copy(PV);
+      const walk = dist/230;
+      stepAcc += walk; bobPh += walk*Math.PI;
+      if (U > E0 && stepAcc > 1) { stepAcc = 0; stepN++; play('step', stepN % 2); }
+      const bob = reduce ? 0 : Math.sin(bobPh)*5*clamp(walk*30);
+      const portrait = portraitNow();
+      const s = portrait ? Math.min(vw/600, vh/1250) : Math.min(vw/1500, vh/860);
+      const into = ss(seg(U, E0, E0 + .9));
+      const dr = doorway.getBoundingClientRect();
+      const pw = vw > 760 ? Math.min(480, vw*.42) : 0;
+      let ox = dr.left + dr.width/2 + (vw/2 - (dr.left + dr.width/2))*into;
+      let oy = dr.top + dr.height*.42 + (vh*.5 - (dr.top + dr.height*.42))*into;
+      ox += ((vw - pw)/2 - vw/2) * pe;
+      if (!pw) oy -= vh*.22*pe;
+      cam.fov = 2*Math.atan(vh/(P*s)) * 180/Math.PI;
+      cam.aspect = vw/vh;
+      cam.setViewOffset(2*vw, 2*vh, vw - ox, vh - oy, vw, vh);
+      const heroLift = clamp(1 - idx*1.5) * into; cam.position.set(PV.x, bob + 90*heroLift, PV.z); cam.rotation.set((-.03 - .05*heroLift)*(1 - pe), yaw, 0);
+      if (dust && !reduce) dust.position.y = Math.sin(t*.0002)*20;
+      renderer.render(scene3, cam);
+      /* map: where you are and which way you face */
+      const [mx, my] = mp(PV.x, PV.z);
+      me.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)}) rotate(${(Math.atan2(-Math.sin(yaw), Math.cos(yaw))*180/Math.PI).toFixed(1)})`);
+      /* a real link over the work in front of you */
+      const still = inGallery && atWork && pOpenIdx < 0 && !pageOpen && !dlg.classList.contains('open');
+      hit.classList.toggle('on', still);
+      if (still) {
+        const fm = artMeshes[cur]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const [px, py] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+          V3.set(px*W[cur].fw/2, py*W[cur].fh/2, 15); fm.localToWorld(V3); V3.project(cam);
+          const sx = (V3.x*.5 + .5)*vw, sy = (-V3.y*.5 + .5)*vh;
+          x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+        }
+        Object.assign(hit.style, {left: x0+'px', top: y0+'px', width: (x1-x0)+'px', height: (y1-y0)+'px'});
+      }
+    }
+  } else if (inGallery) { inGallery = false; for (const e of [pill, map, mnav, brand, hero]) e.classList.remove('on'); hit.classList.remove('on'); }
+
+  shint.style.opacity = U > .15 || BM.on ? 0 : 1;
+  pTravel = travel; pOpen = open; pFloor = fl; pFF = FF;
+  requestAnimationFrame(frame);
+}
+const P = 760;
+$('#heroP').textContent = (['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][N] || N) + (N === 1 ? ' work' : ' works') + ' in three sunlit halls. Walk in and open any of them.';
+showProject(0);
+requestAnimationFrame(frame);
+
+/* a little nudge so people notice the resume */
+let touched = false;
+card.addEventListener('pointerenter', () => touched = true);
+setTimeout(() => { if (!touched && !reduce) card.classList.add('nudge'); }, 4000);
+}
+</script>
+</body>
+</html>
