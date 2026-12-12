@@ -57,7 +57,7 @@ button{font:inherit;color:inherit}
 .pg-hint.on{opacity:1}
 .fscene.roomda{background:#c9c3ba;overflow:hidden}
 .fscene.roomda::before{display:block!important;content:'';position:absolute;inset:-12%;height:auto;transform:none;background:url(da-vidp/f000.webp) 50% 50%/cover;filter:blur(28px) brightness(.92) saturate(1.05)}
-.fscene.roomda::after{display:block!important;content:'';position:absolute;inset:0;height:auto;transform:none;background:url(da-vidp/f000.webp) 50% 50%/auto 94% no-repeat}
+.fscene.roomda::after{display:block!important;content:'';position:absolute;inset:0;height:auto;transform:none;background:url(da-vidp/f000.webp) 50% 60%/cover no-repeat}
 .da-cv{position:absolute;inset:0;width:100%;height:100%;will-change:filter,opacity}
 .da-bgcv{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(28px) brightness(.92) saturate(1.05)}
 .fscene.roomda .fs-in{display:none}
@@ -65,6 +65,7 @@ button{font:inherit;color:inherit}
 .da.on{visibility:visible}
 .da-room{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;max-width:none;pointer-events:none;user-select:none}
 .da-book{position:absolute;opacity:0;--u:1;transform-origin:0 0}
+.da-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 52%,rgba(24,16,10,0) 58%,rgba(24,16,10,.34) 100%)}
 .bk-pages{position:absolute;inset:0;perspective:3000px;transform-style:preserve-3d}
 .bk-page,.bk-leaf{position:absolute;top:0;width:50%;height:100%}
 .bk-l{left:0}.bk-r{left:50%}
@@ -480,6 +481,7 @@ body.pan .shint{bottom:76px}
   <canvas class="da-bgcv" id="daBgCv" aria-hidden="true"></canvas>
   <canvas class="da-cv" id="daCv" aria-hidden="true"></canvas>
   <div class="da-book" id="daBook"><div class="bk-pages"></div></div>
+  <div class="da-vig" aria-hidden="true"></div>
   <div class="da-cap" id="daCap"><span id="daNum">Contents</span> · scroll to turn the page</div>
   <button class="pg-back" id="daBack" type="button">← Back to the lift</button>
 </div>
@@ -1845,16 +1847,17 @@ function daRender() {
   const dr = doorway.getBoundingClientRect(), o = easeS(seg(p, 0, .12));
   daEl.style.clipPath = o >= 1 ? 'none' : `inset(${(dr.top*(1-o)).toFixed(1)}px ${((vw - dr.right)*(1-o)).toFixed(1)}px ${((vh - dr.bottom)*(1-o)).toFixed(1)}px ${(dr.left*(1-o)).toFixed(1)}px)`;
   /* the whole frame is seen first (zoomed out to fit), then it eases up to fill the screen as you move in */
-  /* the portrait film is seen whole first; as you move in it grows until the open book fills the screen,
-     and the camera drifts down with the book so it stays in the middle */
+  /* the film always fills the frame edge to edge: no bars, no empty margins. The camera frames the room,
+     then glides down and pushes in with the video until the open book sits in the middle of the screen */
   const bq = SEQ.book, bx0 = Math.min(...bq.map(v => v[0])), bx1 = Math.max(...bq.map(v => v[0])), by0 = Math.min(...bq.map(v => v[1])), by1 = Math.max(...bq.map(v => v[1]));
-  const fy = .5 + ((by0 + by1)/2/SEQ.H - .5)*easeS(seg(p, .3, .9));
+  const zf = easeIO(seg(p, .1, .9)), track = easeS(seg(p, .06, .9));
+  const fx = .5 + ((bx0 + bx1)/2/SEQ.W - .5)*track, fy = .6 + ((by0 + by1)/2/SEQ.H - .6)*track;
   const fit = (x, y, w, h, z) => {
-    const s = Math.min(w/SEQ.W, h/SEQ.H)*.94, c = Math.min(Math.max(w/SEQ.W, h/SEQ.H), w*.94/(bx1 - bx0), h*.86/(by1 - by0)), k = s + (Math.max(s, c) - s)*z;
-    const H = SEQ.H*k, ty = y + h/2 - fy*H, lo = Math.min(y, y + h - H), hi = Math.max(y, y + h - H);
-    return {s: k, x: x + (w - SEQ.W*k)/2, y: clamp(ty, lo, hi)};
+    const cov = Math.max(w/SEQ.W, h/SEQ.H), cap = Math.min(w*.98/(bx1 - bx0), h*.97/(by1 - by0));
+    const k = Math.max(cov, Math.min(cov*(1 + .06*z), cap));     /* always covers the screen; pushes in a touch more only while the whole book still fits */
+    const W = SEQ.W*k, H = SEQ.H*k, c = (t, a, len, f) => clamp(a + len/2 - f*t, Math.min(a, a + len - t), Math.max(a, a + len - t));
+    return {s: k, x: c(W, x, w, fx), y: c(H, y, h, fy)};
   };
-  const zf = easeIO(seg(p, .12, .9));
   const RD = fit(dr.left, dr.top, dr.width, dr.height, 0), RF = fit(0, 0, vw, vh, zf);
   const R = {s: RD.s + (RF.s - RD.s)*o, x: RD.x + (RF.x - RD.x)*o, y: RD.y + (RF.y - RD.y)*o};
   /* the video, scrubbed by the scroll: it plays forward as you scroll down and backward as you scroll up */
