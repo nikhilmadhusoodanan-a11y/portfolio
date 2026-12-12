@@ -497,8 +497,8 @@ body.pan .shint{bottom:76px}
 <div class="da" id="da" aria-label="Development Archive: a book of projects">
   <canvas class="da-bgcv" id="daBgCv" aria-hidden="true"></canvas>
   <canvas class="da-cv" id="daCv" aria-hidden="true"></canvas>
-  <img class="da-warp" id="daLast" src="da-vidq/f076.webp" width="1080" height="1920" alt="" aria-hidden="true">
-  <img class="da-warp" id="daRef" src="da-top.jpg" width="1672" height="941" alt="" aria-hidden="true">
+  <img class="da-warp" id="daLast" src="da-last-ext.jpg" width="1620" height="2880" alt="" aria-hidden="true">
+  <img class="da-warp" id="daRef" width="1672" height="941" alt="" aria-hidden="true">
   <div class="da-book" id="daBook"><div class="bk-pages"></div><div class="bk-light" aria-hidden="true"><div class="bk-sun"></div></div></div>
   <div class="da-grain" aria-hidden="true"></div>
   <div class="da-vig" aria-hidden="true"></div>
@@ -1765,18 +1765,20 @@ function daDraw(fi, R) {
   let i0 = Math.floor(fi), fr = fi - i0, i1 = Math.min(SEQ.n - 1, i0 + 1);
   while (i0 > 0 && !daOk(i0)) i0--;                         /* still loading: show the nearest frame we have */
   if (!daOk(i0)) return;
-  daCtx.clearRect(0, 0, vw, vh);
-  daCtx.globalAlpha = 1; daCtx.drawImage(daImgs[i0], R.x, R.y, SEQ.W*R.s, SEQ.H*R.s);
+  daCtx.setTransform(dpr, 0, 0, dpr, 0, 0); daCtx.clearRect(0, 0, vw, vh);
+  const cam = () => { daCtx.setTransform(dpr, 0, 0, dpr, 0, 0); daCtx.translate(R.cx, R.cy); daCtx.rotate(R.a); daCtx.scale(R.s, R.s); daCtx.translate(-R.fx, -R.fy); };
+  cam(); daCtx.globalAlpha = 1; daCtx.drawImage(daImgs[i0], 0, 0, SEQ.W, SEQ.H);
   /* blend into the next frame only near the middle, so a resting frame is always a crisp, single frame */
   const a = fr < .3 ? 0 : fr > .7 ? 1 : (fr - .3)/.4*(fr - .3)/.4*(3 - 2*(fr - .3)/.4);
-  if (a > .01 && daOk(i1)) { daCtx.globalAlpha = a; daCtx.drawImage(daImgs[i1], R.x, R.y, SEQ.W*R.s, SEQ.H*R.s); daCtx.globalAlpha = 1; }
+  if (a > .01 && daOk(i1)) { daCtx.globalAlpha = a; daCtx.drawImage(daImgs[i1], 0, 0, SEQ.W, SEQ.H); daCtx.globalAlpha = 1; }
+  daCtx.setTransform(1, 0, 0, 1, 0, 0);
   /* a soft, blurred copy of the frame fills the screen around it while the view is zoomed out */
   const bw = 160, bh = Math.max(40, Math.round(160*vh/vw));
   if (daBg.width !== bw || daBg.height !== bh) { daBg.width = bw; daBg.height = bh; }
   const sw = Math.min(SEQ.W, SEQ.H*bw/bh), sh = sw*bh/bw;
   daBgCtx.drawImage(daImgs[i0], (SEQ.W - sw)/2, (SEQ.H - sh)/2, sw, sh, 0, 0, bw, bh);
 }
-const DA_PAGES = {w: 1240, h: 425};
+const DA_PAGES = {w: 1240, h: 700};
 const DA_STRIPS = 14;                                       /* how finely a turning leaf can bend */                         /* the book's pages, flat (two pages side by side) */
 /* perspective (homography) taking the four corners of a w×h box onto four points */
 function solveH(P, Q) {
@@ -1848,8 +1850,8 @@ sfx.page = () => { hiss(.34, 3400, 1300, .1, .7); hiss(.14, 1100, 700, .05, 1, .
   const num = i => String(i).padStart(2, '0');
   const textPage = (pr, i) => `<div class="bp-in"><div class="bp-k">${num(i)}</div><h3>${esc(pr.title)}</h3><i class="bp-rule"></i><div class="bp-m">${esc(pr.meta)}</div><p>${esc(pr.text)}</p></div>`;
   const picPage = (pr, i) => `<div class="bp-in bp-pic">${pr.img ? `<img src="${esc(pr.img)}" alt="${esc(pr.title)}">` : `<div class="bp-ph"></div>`}<div class="bp-cap"><span>Plate ${num(i)}</span><span>${pr.img ? esc(pr.title) : 'Images to come'}</span></div></div>`;
-  const intro = `<div class="bp-full"><img src="da-spread-l.jpg" alt=""><img class="bp-top" src="da-top-l.jpg" alt=""></div>`;
-  const introPic = `<div class="bp-full"><img src="da-spread-r.jpg" alt=""><img class="bp-top" src="da-top-r.jpg" alt="Material Explorations"></div>`;
+  const intro = `<div class="bp-full"><img src="da-spread-l.jpg" alt=""></div>`;
+  const introPic = `<div class="bp-full"><img src="da-spread-r.jpg" alt=""></div>`;
   /* spread 0: title and contents | a picture; spread s: the story of project s | its pictures */
   const L = [intro], R = [introPic];
   for (let s = 1; s <= P; s++) { L[s] = textPage(DA.projects[s - 1], s); R[s] = picPage(DA.projects[s - 1], s); }
@@ -1925,46 +1927,62 @@ function daRender() {
   /* out of the doorway: the room grows from exactly where the doors frame it */
   const dr = doorway.getBoundingClientRect(), o = easeS(seg(p, 0, .12));
   daEl.style.clipPath = o >= 1 ? 'none' : `inset(${(dr.top*(1-o)).toFixed(1)}px ${((vw - dr.right)*(1-o)).toFixed(1)}px ${((vh - dr.bottom)*(1-o)).toFixed(1)}px ${(dr.left*(1-o)).toFixed(1)}px)`;
-  /* the whole frame is seen first (zoomed out to fit), then it eases up to fill the screen as you move in */
-  /* the film always fills the frame edge to edge: no bars, no empty margins. The camera frames the room,
-     then glides down and pushes in with the video until the open book sits in the middle of the screen */
-  const bq = SEQ.book, bx0 = Math.min(...bq.map(v => v[0])), bx1 = Math.max(...bq.map(v => v[0])), by0 = Math.min(...bq.map(v => v[1])), by1 = Math.max(...bq.map(v => v[1]));
-  const zf = easeIO(seg(p, .1, .9)), track = easeS(seg(p, .06, .9));
-  const fx = .5 + ((bx0 + bx1)/2/SEQ.W - .5)*track, fy = .6 + ((by0 + by1)/2/SEQ.H - .6)*track;
-  const fit = (x, y, w, h, z) => {
-    const cov = Math.max(w/SEQ.W, h/SEQ.H), cap = Math.min(w*.98/(bx1 - bx0), h*.97/(by1 - by0));
-    const k = Math.max(cov, Math.min(cov*(1 + .06*z), cap));     /* always covers the screen; pushes in a touch more only while the whole book still fits */
-    const W = SEQ.W*k, H = SEQ.H*k, c = (t, a, len, f) => clamp(a + len/2 - f*t, Math.min(a, a + len - t), Math.max(a, a + len - t));
-    return {s: k, x: c(W, x, w, fx), y: c(H, y, h, fy)};
+  /* one continuous camera move. The film plays under your scroll while the camera glides toward the book,
+     rolls level with it and pushes in, so the open book arrives lying straight across the screen. It never
+     shows an edge of the film: the zoom is always at least enough to cover the screen at the current roll. */
+  const bq = SEQ.book, mid = (a, b) => [(a[0] + b[0])/2, (a[1] + b[1])/2];
+  const bc = [bq.reduce((t, v) => t + v[0], 0)/4, bq.reduce((t, v) => t + v[1], 0)/4];
+  const lm = mid(bq[0], bq[3]), rm = mid(bq[1], bq[2]), ROLL = -Math.atan2(rm[1] - lm[1], rm[0] - lm[0]);
+  const track = easeIO(seg(p, .05, .97)), roll = 0, zf = easeIO(seg(p, .2, 1));
+  const F = [SEQ.W*.5 + (bc[0] - SEQ.W*.5)*track, SEQ.H*.6 + (bc[1] - SEQ.H*.6)*track];
+  const cover = (w, h, a) => {                 /* smallest zoom at which the rotated film still fills a w×h box */
+    let k = 0; const c = Math.cos(-a), sn = Math.sin(-a);
+    for (const [ux, uy] of [[-w/2, -h/2], [w/2, -h/2], [w/2, h/2], [-w/2, h/2]]) {
+      const dx = ux*c - uy*sn, dy = ux*sn + uy*c;
+      k = Math.max(k, dx > 0 ? dx/(SEQ.W - F[0]) : -dx/F[0], dy > 0 ? dy/(SEQ.H - F[1]) : -dy/F[1]);
+    }
+    return k;
   };
-  const RD = fit(dr.left, dr.top, dr.width, dr.height, 0), RF = fit(0, 0, vw, vh, zf);
-  const R = {s: RD.s + (RF.s - RD.s)*o, x: RD.x + (RF.x - RD.x)*o, y: RD.y + (RF.y - RD.y)*o};
-  /* the video, scrubbed by the scroll: it plays forward as you scroll down and backward as you scroll up */
-  const k = seg(p, .1, .9), fi = (SEQ.n - 1)*k;
-  daDraw(fi, R);
-  /* on the last frame the printed book becomes the real one, in exactly the same place, so its pages can turn */
-  const q = SEQ.book.map(([x, y]) => [R.x + x*R.s, R.y + y*R.s]);
-  daBook.style.opacity = easeS(seg(p, .9, .97)).toFixed(3);
+  const rotB = bq.map(([x, y]) => [x - bc[0], y - bc[1]]);
+  const bW = Math.max(...rotB.map(v => v[0])) - Math.min(...rotB.map(v => v[0])), bH = Math.max(...rotB.map(v => v[1])) - Math.min(...rotB.map(v => v[1]));
+  const kBook = Math.min(vw*.86/bW, vh*.84/bH);
+  const RF = {cx: vw/2, cy: vh/2, fx: F[0], fy: F[1], a: roll, s: Math.max(cover(vw, vh, roll), kBook*zf)};
+  const RD = {cx: dr.left + dr.width/2, cy: dr.top + dr.height/2, fx: F[0], fy: F[1], a: 0, s: cover(dr.width, dr.height, 0)};
+  const L = (a, b) => a + (b - a)*o;
+  const R = {cx: L(RD.cx, RF.cx), cy: L(RD.cy, RF.cy), fx: F[0], fy: F[1], a: L(RD.a, RF.a), s: Math.exp(L(Math.log(RD.s), Math.log(RF.s)))};
+  /* the film, scrubbed by the scroll: forward as you scroll down, backward as you scroll up */
+  const k = seg(p, .08, .92), fi = (SEQ.n - 1)*k;
+  /* where a film pixel lands on screen, with this camera */
+  const toScr = ([x, y]) => { const dx = (x - R.fx)*R.s, dy = (y - R.fy)*R.s; return [R.cx + dx*Math.cos(R.a) - dy*Math.sin(R.a), R.cy + dx*Math.sin(R.a) + dy*Math.cos(R.a)]; };
+  const q = SEQ.book.map(toScr);
   daBook.style.left = '0'; daBook.style.top = '0'; daBook.style.width = DA_PAGES.w + 'px'; daBook.style.height = DA_PAGES.h + 'px';
-  /* then the camera rises overhead: the book swings flat and square to the screen, the floor turns with it,
-     and the pages are laid open, ready to read */
-  const t = clamp(DA.p - 1), ts = easeIO(t);
+  /* then the camera rises straight over the book: the floor and the book turn flat together, square to the screen */
+  const t = clamp(DA.p - 1), ts = easeS(t);
+  daRef.style.opacity = '0';
   if (t > 0) {
-    const rk = Math.max(vw/REF.W, vh/REF.H), rs = Math.min(rk, vw*.94/(REF.bx1 - REF.bx0), vh*.8/(REF.by1 - REF.by0));
-    const rx = vw/2 - (REF.bx0 + REF.bx1)/2*rs, ry = vh/2 - (REF.by0 + REF.by1)/2*rs;
-    const qR = REF.book.map(([x, y]) => [rx + x*rs, ry + y*rs]);
+    const asp = DA_PAGES.w/DA_PAGES.h, bw = Math.min(vw*(vw < vh ? .94 : .74), vh*.74*asp), bh = bw/asp;
+    const qR = [[vw/2 - bw/2, vh/2 - bh/2], [vw/2 + bw/2, vh/2 - bh/2], [vw/2 + bw/2, vh/2 + bh/2], [vw/2 - bw/2, vh/2 + bh/2]];
+    /* turn, rise and flatten as one move: rotation is eased as an angle (so the book never shrinks mid-turn),
+       while the remaining perspective melts away */
     const A = qSplit(q), B = qSplit(qR), c = [A.c[0] + (B.c[0] - A.c[0])*ts, A.c[1] + (B.c[1] - A.c[1])*ts], sz = Math.exp(A.L + (B.L - A.L)*ts);
-    const Qt = A.n.map((v, i) => [c[0] + (v[0] + (B.n[i][0] - v[0])*ts)*sz, c[1] + (v[1] + (B.n[i][1] - v[1])*ts)*sz]);
+    const angOf = n => Math.atan2((n[1][1] + n[2][1]) - (n[0][1] + n[3][1]), (n[1][0] + n[2][0]) - (n[0][0] + n[3][0]));
+    const rot = (n, a) => n.map(([x, y]) => [x*Math.cos(a) - y*Math.sin(a), x*Math.sin(a) + y*Math.cos(a)]);
+    const aA = angOf(A.n), aB = angOf(B.n), An = rot(A.n, -aA), Bn = rot(B.n, -aB), at = aA + (aB - aA)*ts;
+    const Qt = rot(An.map((v, i) => [v[0] + (Bn[i][0] - v[0])*ts, v[1] + (Bn[i][1] - v[1])*ts]), at).map(([x, y]) => [c[0] + x*sz, c[1] + y*sz]);
     daBook.style.transform = homog(DA_PAGES.w, DA_PAGES.h, Qt);
-    if (warpTo(daLastEl, SEQ.W, SEQ.H, SEQ.book, Qt)) daLastEl.style.opacity = (1 - easeS(seg(t, .3, .75))).toFixed(3);
-    if (warpTo(daRef, REF.W, REF.H, REF.book, Qt)) daRef.style.opacity = easeS(seg(t, .12, .62)).toFixed(3);
+    daBook.style.opacity = '1';
+    daBook.style.boxShadow = `0 ${(46*ts).toFixed(1)}px ${(90*ts).toFixed(1)}px ${(-24*ts).toFixed(1)}px rgba(36,22,10,${(.5*ts).toFixed(3)})`;   /* it settles onto the floor */
+    /* the floor rides along with the book: the last frame, extended past its edges, warped with the same plane */
+    daLastEl.style.opacity = warpTo(daLastEl, 1620, 2880, SEQ.book.map(([x, y]) => [(x + SEQ.W/2)*.75, (y + SEQ.H/2)*.75]), Qt) ? '1' : '0';
     daCv.style.opacity = '0';
-    daBook.style.setProperty('--rs', easeS(seg(t, .25, .75)).toFixed(3));
-    const bw = daBg.width, bh = daBg.height; if (daRefImg.complete && daRefImg.naturalWidth) { daBgCtx.globalAlpha = ts; daBgCtx.drawImage(daRefImg, 0, 0, bw, bh); }; daBgCtx.globalAlpha = 1;
   } else {
+    daDraw(fi, R);
+    daBook.style.boxShadow = 'none';
     daBook.style.transform = homog(DA_PAGES.w, DA_PAGES.h, q);
-    daLastEl.style.opacity = '0'; daRef.style.opacity = '0'; daCv.style.opacity = '1'; daBook.style.setProperty('--rs', '0');
+    daBook.style.opacity = easeS(seg(p, .92, .99)).toFixed(3);
+    daLastEl.style.opacity = '0'; daCv.style.opacity = '1';
   }
+  daBook.style.setProperty('--rs', '0');
   daCapBox.style.opacity = seg(DA.p, 1.85, 2).toFixed(3);
   daPages(Math.max(0, DA.p - 2));
   daLight.style.opacity = clamp((DA.p - 2)/.5).toFixed(3);
