@@ -139,22 +139,58 @@ body.folio-open .brand,body.folio-open .mnav,body.folio-open .map,body.folio-ope
 .mb-ui button{width:38px;height:38px;border:0;border-radius:50%;background:rgba(243,236,225,.12);color:#f3ece1;font-size:16px;cursor:pointer;transition:background .25s,transform .25s}
 .mb-ui button:hover{background:rgba(243,236,225,.26)}.mb-ui button:active{transform:scale(.92)}
 .mb-ui button:disabled{opacity:.3;cursor:default}
-.fo-in{position:absolute;inset:0;padding:70px 76px 60px;display:flex;flex-direction:column}
-.fo-k{display:flex;justify-content:space-between;font:400 12px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b8075}
-.fo-in h2{margin:auto 0 0;font:300 74px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:-.03em;color:#1f1b18}
-.fo-in h3{margin:auto 0 0;font:300 40px/1.08 'Inter Tight',Archivo,sans-serif;letter-spacing:-.015em;color:#1f1b18}
-.fo-sub{margin:14px 0 0;font:400 17px/1.4 'Inter Tight',Archivo,sans-serif;color:#4a443e;max-width:22ch}
-.fo-rule{display:block;width:40px;height:1px;background:#2a2622;margin:26px 0 20px}
-.fo-m{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#8b8075;margin-bottom:12px}
-.fo-in p{font-size:15px;line-height:1.6;margin:0;max-width:34ch;color:#4a443e}
-.fo-toc{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid rgba(42,38,34,.18)}
-.fo-toc li{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid rgba(42,38,34,.1);font-size:14px;color:#3a332c}
-.fo-toc li span{width:26px;color:#9a8f83;font-variant-numeric:tabular-nums}.fo-toc li em{margin-left:auto;font-style:normal;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#9a8f83}
-.fo-plate{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:#f3eee5;box-shadow:inset 0 0 0 1px rgba(60,45,30,.12)}
-.fo-plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f3eee5}
-.fo-plate svg{width:86%;height:86%}
-.fo-cap{display:flex;justify-content:space-between;margin-top:12px;font:400 11px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8d8172}
-.fo-pic{padding:54px 60px 50px 44px}.bk-l .fo-pic,.bk-cb .fo-pic{padding:54px 44px 50px 60px}
+.mb-ui span{min-width:150px}
+/* folio pages: warm paper, one ink, one rust accent, hairlines; type does the work */
+.fo-in{position:absolute;inset:0;padding:58px 64px 52px;display:flex;flex-direction:column;color:#1d1a17;font-family:'Inter Tight',Archivo,sans-serif}
+.bk-cb .fo-in,.bk-l .fo-in{padding-right:72px}.bk-cf .fo-in,.bk-r .fo-in{padding-left:72px}
+.fo-k{display:flex;justify-content:space-between;gap:20px;font:500 11px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7d7266}
+.fo-kr{justify-content:flex-end}
+.fo-acc{font-style:normal;color:#a8492a;margin-right:6px}
+.fo-big{margin:auto 0 0;font:300 96px/.94 'Inter Tight',Archivo,sans-serif;letter-spacing:-.045em}
+.fo-h{margin:46px 0 0;font:300 44px/1.02 'Inter Tight',Archivo,sans-serif;letter-spacing:-.03em;max-width:12ch}
+.fo-name{margin:auto 0 0;font:300 62px/.98 'Inter Tight',Archivo,sans-serif;letter-spacing:-.04em;max-width:9ch}
+.fo-what{margin:12px 0 0;font:500 12px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a8492a}
+.fo-lede{margin:22px 0 0;font:400 15.5px/1.55 'Inter Tight',Archivo,sans-serif;color:#3d3630;max-width:40ch}
+.fo-toc{list-style:none;margin:34px 0 0;padding:0;border-top:1px solid rgba(29,26,23,.22)}
+.fo-toc li{display:flex;align-items:baseline;gap:18px;padding:10px 0;border-bottom:1px solid rgba(29,26,23,.1);font-size:15px}
+.fo-toc b{width:22px;font-weight:500;font-size:11px;color:#a8492a;font-variant-numeric:tabular-nums}
+.fo-toc em{margin-left:auto;font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8b8075}
+.fo-bleed{position:absolute;inset:0;overflow:hidden;background:#d8cdbd}
+.fo-bleed img{width:100%;height:100%;object-fit:cover;display:block}
+.fo-steps{display:grid;grid-template-columns:1fr 1fr;margin-top:auto;border-top:1px solid rgba(29,26,23,.22)}
+.fo-steps>div{padding:20px 22px 22px 0;border-bottom:1px solid rgba(29,26,23,.1)}
+.fo-steps>div:nth-child(odd){border-right:1px solid rgba(29,26,23,.1)}.fo-steps>div:nth-child(even){padding-left:22px;padding-right:0}
+.fo-steps b{font:500 11px/1 'Inter Tight',Archivo,sans-serif;color:#a8492a;letter-spacing:.08em}
+.fo-steps h4{margin:14px 0 8px;font:500 17px/1.2 'Inter Tight',Archivo,sans-serif;letter-spacing:-.01em}
+.fo-steps p{margin:0;font-size:13px;line-height:1.5;color:#4a423b}
+.fo-note{margin:18px 0 0;font-size:12px;line-height:1.5;color:#7d7266}
+.fo-dims{display:flex;align-items:flex-end;gap:30px;margin-top:30px;padding-top:16px;border-top:1px solid rgba(29,26,23,.22)}
+.fo-dims div{display:flex;flex-direction:column;gap:8px}
+.fo-dims span{font:500 10px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.14em;color:#8b8075}
+.fo-dims b{font:300 40px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fo-dims em{margin-left:auto;font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8b8075}
+.fo-spec{margin:22px 0 0}
+.fo-spec div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:7px 0;border-bottom:1px solid rgba(29,26,23,.1);font-size:13px}
+.fo-spec dt{font:500 10.5px/1.6 'Inter Tight',Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b8075}
+.fo-spec dd{margin:0;color:#2b2520}
+.fo-foot{display:flex;gap:26px;margin-top:18px;font:500 11px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7d7266}
+.fo-plate .fo-sheet{position:absolute;display:block;max-width:none;box-shadow:0 1px 0 rgba(29,26,23,.08),0 18px 40px -22px rgba(40,26,14,.35)}
+.fo-gn{position:absolute;left:64px;right:72px;bottom:46px;margin:0;font-size:13px;line-height:1.5;color:#4a423b;max-width:46ch}
+.fo-gr{left:auto;right:64px;text-align:right;font:500 11px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7d7266}
+.fo-fig{margin:auto 0 0}
+.fo-fig img{display:block;width:100%;box-shadow:0 1px 0 rgba(29,26,23,.08),0 16px 34px -22px rgba(40,26,14,.35)}
+.fo-fig figcaption{margin-top:10px;font:500 10.5px/1.3 'Inter Tight',Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7d7266}
+.fo-two{justify-content:center;gap:34px}.fo-two .fo-fig{margin:0}
+.fo-tab{width:100%;margin-top:34px;border-collapse:collapse;font-size:12.5px}
+.fo-tab th{padding:0 8px 10px 0;text-align:left;font:500 10px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8b8075;border-bottom:1px solid rgba(29,26,23,.22)}
+.fo-tab td{padding:11px 8px 11px 0;border-bottom:1px solid rgba(29,26,23,.1);color:#2b2520;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fo-tab td:first-child{color:#a8492a;font-size:11px}
+.fo-nums{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:auto}
+.fo-nums b{display:block;font:300 76px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:-.05em}
+.fo-nums span{display:block;margin-top:8px;font:500 11px/1.4 'Inter Tight',Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7d7266}
+.fo-notes{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid rgba(29,26,23,.22)}
+.fo-notes li{padding:14px 0;border-bottom:1px solid rgba(29,26,23,.1);font-size:14.5px;line-height:1.5;color:#3d3630}
+.fo-end{margin:auto 0 0;font:300 34px/1.12 'Inter Tight',Archivo,sans-serif;letter-spacing:-.025em}
 
 .cut{position:fixed;inset:0;background:#140a05;opacity:0;pointer-events:none;z-index:30}
 .hs{position:absolute;display:block;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -963,15 +999,28 @@ const W = PR.map((p, i) => {
 /* the folio: after the last canvas, a podium holds a book of technical drawings and other products.
    Replace these entries with your own; an entry with an img shows that picture on its plate. */
 const FOLIO = {
-  title: 'Folio',
-  sub: 'Technical drawings and other products',
-  items: [
-    {kind: 'Technical drawing', title: 'Drawing set 01', meta: 'Orthographic views · scale 1:2', text: 'Placeholder. Add the drawing set, what it describes and how it was used.', img: ''},
-    {kind: 'Product', title: 'Product 01', meta: 'Year · role', text: 'Placeholder. A product you worked on: the brief, your part in it and the result.', img: ''},
-    {kind: 'Technical drawing', title: 'Drawing set 02', meta: 'Exploded view · assembly', text: 'Placeholder. Add the parts list, tolerances or notes worth showing.', img: ''},
-    {kind: 'Product', title: 'Product 02', meta: 'Year · role', text: 'Placeholder. Materials, process and where it ended up.', img: ''},
-    {kind: 'Technical drawing', title: 'Drawing set 03', meta: 'Sections · details', text: 'Placeholder. Joinery, sections or a detail you are proud of.', img: ''},
-    {kind: 'Product', title: 'Product 03', meta: 'Year · role', text: 'Placeholder. One more piece from the archive.', img: ''}
+  /* four pieces detailed at Saddles Studio, from the 2025 product presentation; quantities, sizes and materials as drawn */
+  pieces: [
+    {n: '01', name: 'Bjorn Sofa', client: 'Una Homes', room: 'Living area', what: 'Curved corner sofa',
+     lede: 'A low, rounded corner sofa. The curve is broken into six blocks, each assembled on its own, then set on a solid white ash plinth.',
+     dims: ['2386', '1827', '737'], unit: 'mm', qty: '5', drawn: '28.01.2025', sheets: 6,
+     spec: [['Frame', 'Solid spruce pine, foam, fabric'], ['Seating', 'IS 303 ply on a spruce pine frame'], ['Base', 'European white ash, hard-wax oil'], ['Fabric', 'Hunter 08'], ['Stain', 'Teak Black']],
+     photo: 'folio/ph-bjorn.jpg', ga: 'folio/dr-bjorn-ga.jpg', gaNote: 'Top, front, side and isometric views on one sheet. R1016 sets the sweep of the corner.'},
+    {n: '02', name: 'Bed End Bench', client: 'Hyatt Regency', room: 'Guest room', what: 'Upholstered bench',
+     lede: 'A pill-shaped seat on four solid ash legs, drawn in three profiles: round, oval and rounded rectangle. 172 made for the hotel’s guest rooms.',
+     dims: ['1700', '450', '500'], unit: 'mm', qty: '172', drawn: '25.06.2025', sheets: 5,
+     spec: [['Seating', 'IS 303 ply, FR foam, fabric FB-10'], ['Base frame', '18 mm ply, white ash veneer'], ['Legs', 'European white ash, hard-wax oil'], ['Buffers', 'Nylon, Ø25 × 6 mm'], ['Finish', 'Walnut 2C, Teak Black stain']],
+     photo: 'folio/ph-bench.jpg', ga: 'folio/dr-bench-ga.jpg', gaNote: 'A 1700 mm seat with R225 ends; the leg profiles are drawn in plan and section beside it.'},
+    {n: '03', name: 'Accent Chair', client: 'Urban Zen', room: 'Lounge', what: 'Upholstered tub chair',
+     lede: 'A fully upholstered tub lounger. Ribbed ply and flexi-ply give the shell its shape before any foam goes on; it stands on four splayed ash legs.',
+     dims: ['39.75', '30', '30.5'], unit: 'in', qty: '—', drawn: '05.05.2025', sheets: 3,
+     spec: [['Frame', 'Spruce pine and plywood'], ['Ribs', '18 mm ply'], ['Armrest', '12 mm flexi-ply'], ['Cladding', 'PU foam, fabric'], ['Legs', 'European white ash, hard-wax oil']],
+     photo: 'folio/ph-chair.jpg', ga: 'folio/dr-chair-ga.jpg', gaNote: 'Drawn in inches for the client: about 1010 × 762 × 775 mm overall, 969 × 610 × 728 mm inside.'},
+    {n: '04', name: 'Outdoor Lounge Chair', client: 'Hyatt Regency', room: 'Terrace', what: 'Cedar and cane lounger',
+     lede: 'Cedar legs carry an aluminium seat frame wrapped in synthetic cane. Depth came down from 850 to 800 mm for a more comfortable sit.',
+     dims: ['800', '800', '850'], unit: 'mm', qty: '191', drawn: '26.06.2025', sheets: 4,
+     spec: [['Legs', 'Yellow cedar, hard-wax oil'], ['Seat frame', 'Aluminium, synthetic cane weave'], ['Cushions', 'FR foam, HR 32D in 25 / 50 / 25 mm'], ['Seat · arm', '400 mm · 700 mm high'], ['Fabric', 'FB-16 seat, FB-17 piping']],
+     photo: 'folio/ph-lounge.jpg', ga: 'folio/dr-lounge-ga.jpg', gaNote: 'Leg frame in yellow cedar; the seat frame and cushion section follow on their own sheets.'}
   ]
 };
 const POD = {h: W.length ? W[W.length - 1].h : 0};
@@ -1813,38 +1862,83 @@ setInterval(() => {
   const end = galAtEnd();
   galHint.textContent = MB.seen ? 'Keep scrolling to head back to the lift' : 'Scroll to open the folio';
   galHint.classList.toggle('on', end && MB.seen); mbOpenBtn.classList.toggle('on', end);
+  if (end || scrollY/innerHeight > endU() - 1.2) foPreload();
 }, 200);
 
 /* 02 · the folio. At the end of the walk you lean in over the podium; the book rises off it, square to you,
    and its pages turn like paper: technical drawings and the other products, one spread at a time. */
 const MB = {open: false, t: 0, f: 0, ft: 0, side: 0, sideT: 0, seen: false};
 const mbEl = $('#mb'), mbBook = $('#mbBook'), mbOpenBtn = $('#mbOpen'), mbN = $('#mbN'), mbPrevB = $('#mbPrev'), mbNextB = $('#mbNext');
-const MB_W = 1240, MB_H = 800, MB_P = FOLIO.items.length, mbLT = [];
+const MB_W = 1240, MB_H = 800, mbLT = [];
+const FO_SPREADS = [];
 (function mbBuild() {
-  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])), num = i => String(i).padStart(2, '0');
-  /* a plate that reads as a drawing sheet until the real one is added: grid, two views, centre lines, a dimension, a title block */
-  const draw = i => {
-    const w = 150 + (i*37)%70, h = 96 + (i*53)%60, r = 20 + (i*17)%26, sw = 36 + (i*11)%30, x0 = 34, cy = 140;
-    let grid = ''; for (let x = 0; x <= 400; x += 20) grid += `<line x1="${x}" y1="0" x2="${x}" y2="300"/>`; for (let y = 0; y <= 300; y += 20) grid += `<line x1="0" y1="${y}" x2="400" y2="${y}"/>`;
-    return `<svg viewBox="0 0 400 300" fill="none" stroke="#3b342c" stroke-width="1.1" aria-hidden="true"><g stroke-opacity=".07" stroke-width=".6">${grid}</g>
-      <rect x="${x0}" y="${cy - h/2}" width="${w}" height="${h}"/><circle cx="${x0 + w/2}" cy="${cy}" r="${r}"/><circle cx="${x0 + w/2}" cy="${cy}" r="${(r*.42).toFixed(1)}"/>
-      <rect x="${x0 + w + 36}" y="${cy - h/2}" width="${sw}" height="${h}"/><line x1="${x0 + w + 36}" y1="${cy - r}" x2="${x0 + w + 36 + sw}" y2="${cy - r}" stroke-dasharray="4 3"/><line x1="${x0 + w + 36}" y1="${cy + r}" x2="${x0 + w + 36 + sw}" y2="${cy + r}" stroke-dasharray="4 3"/>
-      <g stroke-width=".7" stroke-dasharray="10 3 2 3"><line x1="${x0 - 12}" y1="${cy}" x2="${x0 + w + 48 + sw}" y2="${cy}"/><line x1="${x0 + w/2}" y1="${cy - h/2 - 14}" x2="${x0 + w/2}" y2="${cy + h/2 + 14}"/></g>
-      <g stroke-width=".7"><line x1="${x0}" y1="${cy + h/2 + 6}" x2="${x0}" y2="${cy + h/2 + 34}"/><line x1="${x0 + w}" y1="${cy + h/2 + 6}" x2="${x0 + w}" y2="${cy + h/2 + 34}"/><line x1="${x0}" y1="${cy + h/2 + 28}" x2="${x0 + w}" y2="${cy + h/2 + 28}"/>
-      <path d="M${x0} ${cy + h/2 + 28}l7 -3v6zM${x0 + w} ${cy + h/2 + 28}l-7 -3v6z" fill="#3b342c"/></g>
-      <text x="${x0 + w/2}" y="${cy + h/2 + 23}" text-anchor="middle" fill="#3b342c" stroke="none" font-size="9" font-family="Inter Tight, Archivo, sans-serif">${w*2}</text>
-      <rect x="276" y="248" width="112" height="40" stroke-width=".8"/><line x1="276" y1="262" x2="388" y2="262" stroke-width=".6"/>
-      <text x="282" y="258" fill="#3b342c" stroke="none" font-size="7" letter-spacing=".6" font-family="Inter Tight, Archivo, sans-serif">FOLIO · PLATE ${num(i)}</text>
-      <text x="282" y="279" fill="#8b8075" stroke="none" font-size="7" letter-spacing=".6" font-family="Inter Tight, Archivo, sans-serif">SCALE 1:2 · MM</text></svg>`;
-  };
-  const textPage = (it, i) => `<div class="fo-in"><div class="fo-k"><span>${num(i)}</span><span>${esc(it.kind)}</span></div><h3>${esc(it.title)}</h3><i class="fo-rule"></i><div class="fo-m">${esc(it.meta)}</div><p>${esc(it.text)}</p></div>`;
-  const picPage = (it, i) => `<div class="fo-in fo-pic"><div class="fo-plate">${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.title)}">` : draw(i)}</div><div class="fo-cap"><span>Plate ${num(i)}</span><span>${it.img ? esc(it.title) : it.kind === 'Product' ? 'Photograph to come' : 'Drawing to come'}</span></div></div>`;
-  const cover = `<div class="fo-in"><div class="fo-k"><span>Object Archive</span><span>${num(MB_P)} entries</span></div><h2>${esc(FOLIO.title)}</h2><p class="fo-sub">${esc(FOLIO.sub)}</p><ol class="fo-toc">${FOLIO.items.map((it, i) => `<li><span>${num(i + 1)}</span>${esc(it.title)}<em>${esc(it.kind)}</em></li>`).join('')}</ol></div>`;
-  const L = [cover], Rr = [`<div class="fo-in fo-pic"><div class="fo-plate">${draw(0)}</div><div class="fo-cap"><span>Plate 00</span><span>Index</span></div></div>`];
-  for (let k = 1; k <= MB_P; k++) { L[k] = textPage(FOLIO.items[k - 1], k); Rr[k] = picPage(FOLIO.items[k - 1], k); }
-  let h = `<div class="bk-page bk-l">${L[0]}</div><div class="bk-page bk-r">${Rr[MB_P]}</div>`;
-  const Ns = 14, pw = MB_W/2, sw = pw/Ns;
-  for (let k = 0; k < MB_P; k++) {
+  const P = FOLIO.pieces, sh = (src, x, w, y, side) => `<img class="fo-sheet" src="${src}" alt="" loading="lazy" decoding="async" style="left:${x - (side ? MB_W/2 : 0)}px;top:${y}px;width:${w}px">`;
+  const S = FO_SPREADS, add = (name, l, r) => S.push({name, l, r});
+  /* index */
+  add('Index',
+    `<div class="fo-in"><div class="fo-k"><span>Nikhil Krishna</span><span>Folio · 2025</span></div>
+      <h2 class="fo-big">Drawn<br>to be built.</h2>
+      <p class="fo-lede">Furniture I detailed at Saddles Studio for Una Homes, Hyatt Regency and Urban Zen: the general arrangements, the frames under the upholstery and the sheets the workshop builds from.</p>
+      <ol class="fo-toc">${P.map(p => `<li><b>${p.n}</b><span>${p.name}</span><em>${p.client}</em></li>`).join('')}<li><b>05</b><span>Options for Hyatt</span><em>Concepts</em></li><li><b>06</b><span>Schedule</span><em>All pieces</em></li></ol></div>`,
+    `<div class="fo-bleed"><img src="folio/ph-cover.jpg" alt="Bed End Bench for Hyatt Regency, close up" loading="lazy" decoding="async" style="object-position:30% 50%"></div>`);
+  /* approach */
+  add('Approach',
+    `<div class="fo-in"><div class="fo-k"><span>Approach</span><span>Brief to build</span></div>
+      <h3 class="fo-h">From the brief to the workshop floor</h3>
+      <div class="fo-steps">
+        <div><b>01</b><h4>Read the brief</h4><p>Client, room and quantity first. Five sofas for a home is a different job from 191 chairs for a hotel terrace.</p></div>
+        <div><b>02</b><h4>Draw it whole</h4><p>A general arrangement: top, front, side and isometric views, the overall size and the materials on one sheet.</p></div>
+        <div><b>03</b><h4>Draw it apart</h4><p>A sheet for every part the workshop makes: internal frame, base, legs, cushion section. Millimetres throughout.</p></div>
+        <div><b>04</b><h4>Check it on the floor</h4><p>Frames are checked in production before foam and fabric, and the drawing changes when the sit needs it.</p></div>
+      </div>
+      <p class="fo-note">Opposite: the Bjorn sofa frame in production, six blocks, before foam and fabric.</p></div>`,
+    `<div class="fo-bleed"><img src="folio/ph-build.jpg" alt="The Bjorn sofa's timber frame being assembled in the workshop" loading="lazy" decoding="async" style="object-position:58% 50%"></div>`);
+  /* each piece: the piece and its numbers | its photograph, then its general arrangement across the spread */
+  P.forEach(p => {
+    add(p.name,
+      `<div class="fo-in"><div class="fo-k"><span><i class="fo-acc">${p.n}</i> ${p.client}</span><span>${p.room}</span></div>
+        <h3 class="fo-name">${p.name}</h3><p class="fo-what">${p.what}</p>
+        <p class="fo-lede">${p.lede}</p>
+        <div class="fo-dims">${['W', 'D', 'H'].map((k, i) => `<div><span>${k}</span><b>${p.dims[i]}</b></div>`).join('')}<em>${p.unit}</em></div>
+        <dl class="fo-spec">${p.spec.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+        <div class="fo-foot"><span>Qty ${p.qty}</span><span>Drawn ${p.drawn}</span><span>${p.sheets} sheets</span></div></div>`,
+      `<div class="fo-bleed"><img src="${p.photo}" alt="${p.name} for ${p.client}" loading="lazy" decoding="async"></div>`);
+    const w = 860, x = (MB_W - w)/2, y = 84;
+    add(p.name + ' · drawing',
+      `<div class="fo-in fo-plate"><div class="fo-k"><span><i class="fo-acc">${p.n}</i> ${p.name}</span></div>${sh(p.ga, x, w, y, 0)}<p class="fo-gn">${p.gaNote}</p></div>`,
+      `<div class="fo-in fo-plate"><div class="fo-k fo-kr"><span>General arrangement · sheet 1 of ${p.sheets}</span></div>${sh(p.ga, x, w, y, 1)}<p class="fo-gn fo-gr">Drawn by Nikhil Krishna</p></div>`);
+  });
+  /* structure */
+  add('Structure',
+    `<div class="fo-in"><div class="fo-k"><span>Structure</span><span>Under the fabric</span></div>
+      <h3 class="fo-h">What the upholstery hides</h3>
+      <p class="fo-lede">Spruce pine blocks for the sofa, ribbed ply and flexi-ply for the tub chair, a bent aluminium frame for the terrace. The shape is decided here, long before the foam.</p>
+      <figure class="fo-fig"><img src="folio/dr-bjorn-frame.jpg" alt="Bjorn sofa internal frame drawing" loading="lazy" decoding="async"><figcaption>Bjorn Sofa · internal frame, six blocks</figcaption></figure></div>`,
+    `<div class="fo-in fo-two"><figure class="fo-fig"><img src="folio/dr-chair-frame.jpg" alt="Accent chair frame construction drawing" loading="lazy" decoding="async"><figcaption>Accent Chair · 18 mm ply ribs, 12 mm flexi-ply arms</figcaption></figure>
+      <figure class="fo-fig"><img src="folio/dr-lounge-seat.jpg" alt="Outdoor lounge chair aluminium seat frame drawing" loading="lazy" decoding="async"><figcaption>Outdoor Lounge Chair · aluminium seat frame</figcaption></figure></div>`);
+  /* options for Hyatt */
+  add('Options for Hyatt',
+    `<div class="fo-in"><div class="fo-k"><span><i class="fo-acc">05</i> Hyatt</span><span>June 2025</span></div>
+      <h3 class="fo-h">Options before the order</h3>
+      <p class="fo-lede">Option sheets for Hyatt: an L-shaped sofa with a 48 × 72 in mattress drawn into its footprint, an ottoman sofa with an upholstered cushion and HPL sides, and a lounge chair on a five-leg spider base. Each pairs the elevations with a render and its swatches.</p>
+      <figure class="fo-fig"><img src="folio/hy-sofa.jpg" alt="Hyatt sofa option sheet" loading="lazy" decoding="async"><figcaption>Hyatt Sofa · option 2, light</figcaption></figure></div>`,
+    `<div class="fo-in fo-two"><figure class="fo-fig"><img src="folio/hy-ottoman.jpg" alt="Hyatt ottoman sofa sheet" loading="lazy" decoding="async"><figcaption>Ottoman Sofa · scale 1:10</figcaption></figure>
+      <figure class="fo-fig"><img src="folio/hy-chair.jpg" alt="Hyatt lounge chair sheet" loading="lazy" decoding="async"><figcaption>Hyatt Chair · spider base, concealed zip</figcaption></figure></div>`);
+  /* schedule */
+  add('Schedule',
+    `<div class="fo-in"><div class="fo-k"><span><i class="fo-acc">06</i> Schedule</span><span>2025</span></div>
+      <h3 class="fo-h">Four pieces, eighteen sheets</h3>
+      <table class="fo-tab"><thead><tr><th></th><th>Piece</th><th>Client</th><th>W × D × H</th><th>Qty</th></tr></thead><tbody>
+      ${P.map(p => `<tr><td>${p.n}</td><td>${p.name}</td><td>${p.client}</td><td>${p.dims.join(' × ')} ${p.unit}</td><td>${p.qty}</td></tr>`).join('')}</tbody></table>
+      <div class="fo-nums"><div><b>368</b><span>pieces across three orders</span></div><div><b>18</b><span>drawing sheets</span></div></div></div>`,
+    `<div class="fo-in"><div class="fo-k fo-kr"><span>Common to every piece</span></div>
+      <ul class="fo-notes"><li>Exposed timber is finished in a 0% VOC hard-wax oil from Belgium.</li><li>Every piece stands on nylon plinth buffers.</li><li>Dimensions in millimetres unless stated; drawings are followed, never scaled.</li></ul>
+      <p class="fo-end">Drawings by Nikhil Krishna<br>for Saddles Studio</p></div>`);
+
+  const L = S.map(x => x.l), Rr = S.map(x => x.r), MBP = S.length - 1;
+  let h = `<div class="bk-page bk-l">${L[0]}</div><div class="bk-page bk-r">${Rr[MBP]}</div>`;
+  const Ns = 12, pw = MB_W/2, sw = pw/Ns;
+  for (let k = 0; k < MBP; k++) {
     let chain = '';
     for (let i = Ns - 1; i >= 0; i--) chain = `<div class="bk-s" style="width:${sw}px"><div class="bk-f"><div class="bk-c bk-cf" style="width:${pw}px;left:${-i*sw}px">${Rr[k]}</div></div><div class="bk-f bk-fb"><div class="bk-c bk-cb" style="width:${pw}px;left:${-(pw - (i + 1)*sw)}px">${L[k + 1]}</div></div>${chain}</div>`;
     h += `<div class="bk-leaf flat" data-k="${k}"><div class="bk-w"><div class="bk-f"><div class="bk-c bk-cf">${Rr[k]}</div></div><div class="bk-f bk-fb"><div class="bk-c bk-cb">${L[k + 1]}</div></div></div>${chain}</div>`;
@@ -1852,6 +1946,11 @@ const MB_W = 1240, MB_H = 800, MB_P = FOLIO.items.length, mbLT = [];
   h += `<div class="bk-cast l"></div><div class="bk-cast r"></div>`;
   mbBook.querySelector('.bk-pages').innerHTML = h;
 })();
+const MB_P = FO_SPREADS.length - 1;
+/* fetch the folio's pictures once the walk reaches the podium, so they are ready when it opens */
+let foWarm = false;
+function foPreload() { if (foWarm) return; foWarm = true; new Set([...mbBook.querySelectorAll('img')].map(i => i.getAttribute('src'))).forEach(src => { const im = new Image(); im.src = src; }); }
+
 const mbLeaves = [...mbBook.querySelectorAll('.bk-leaf')], mbCastL = mbBook.querySelector('.bk-cast.l'), mbCastR = mbBook.querySelector('.bk-cast.r');
 const mbPortrait = () => innerWidth < innerHeight*.9;
 function mbPages(f) {
@@ -1872,7 +1971,7 @@ function mbPages(f) {
 }
 function mbUI() {
   const n = MB.ft, port = mbPortrait();
-  mbN.textContent = n === 0 ? 'Index' : String(Math.max(1, n)).padStart(2, '0') + ' / ' + String(MB_P).padStart(2, '0');
+  mbN.textContent = FO_SPREADS[n].name.replace(' · drawing', '');
   mbPrevB.disabled = false; mbNextB.setAttribute('aria-label', n >= MB_P && (!port || MB.side === 1) ? 'Close the folio' : 'Next page');
 }
 function mbShow() {
