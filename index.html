@@ -1849,7 +1849,7 @@ async function museumToLift() {
   tween(v => cut.style.opacity = v, 1, 0, 520);
   await glideToU(D1, 2200, liftEase);                       /* step back through the doors, into the car */
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  backBusy = false;
+  backBusy = false; MB.seen = false; MB.cool = performance.now() + 700;   /* next visit, the podium offers the folio again; let the scroll settle first */
 }
 addEventListener('wheel', e => {
   const now = performance.now(), quiet = now - galLast > 300; galLast = now;
@@ -1867,7 +1867,7 @@ setInterval(() => {
 
 /* 02 · the folio. At the end of the walk you lean in over the podium; the book rises off it, square to you,
    and its pages turn like paper: technical drawings and the other products, one spread at a time. */
-const MB = {open: false, t: 0, f: 0, ft: 0, side: 0, sideT: 0, seen: false};
+const MB = {open: false, t: 0, q: 0, qt: 0, over: 0, pn: 0, seen: false};
 const mbEl = $('#mb'), mbBook = $('#mbBook'), mbOpenBtn = $('#mbOpen'), mbN = $('#mbN'), mbPrevB = $('#mbPrev'), mbNextB = $('#mbNext');
 const MB_W = 1240, MB_H = 800, mbLT = [];
 const FO_SPREADS = [];
@@ -1969,78 +1969,106 @@ function mbPages(f) {
   mbCastR.style.opacity = cr.toFixed(3); mbCastR.style.setProperty('--w', wr.toFixed(1) + '%');
   mbCastL.style.opacity = cl.toFixed(3); mbCastL.style.setProperty('--w', wl.toFixed(1) + '%');
 }
+/* reading position q: one unit per spread on a wide screen; on a phone one unit per page (pan to the right page, then turn) */
+const mbQmax = () => mbPortrait() ? 2*MB_P + 1 : MB_P;
+function mbSplit(q) {
+  if (!mbPortrait()) return {f: q, side: 0};
+  const k = Math.floor(q/2), r = q - 2*k;
+  return r <= 1 ? {f: k, side: r} : {f: k + (r - 1), side: 1 - (r - 1)};
+}
 function mbUI() {
-  const n = MB.ft, port = mbPortrait();
+  const n = Math.min(MB_P, Math.round(mbSplit(Math.round(clamp(MB.qt, 0, mbQmax()))).f));
   mbN.textContent = FO_SPREADS[n].name.replace(' · drawing', '');
-  mbPrevB.disabled = false; mbNextB.setAttribute('aria-label', n >= MB_P && (!port || MB.side === 1) ? 'Close the folio' : 'Next page');
+  mbNextB.setAttribute('aria-label', MB.qt >= mbQmax() - .01 ? 'Finish the folio and go back to the lift' : 'Next page');
 }
 function mbShow() {
   if (MB.open) return;
-  MB.open = true; MB.ft = MB.f = 0; MB.side = MB.sideT = 0; mbLT.length = 0;
-  closePanel(true); MB.y = scrollY;
+  MB.open = true; MB.q = MB.qt = 0; MB.over = 0; mbLT.length = 0; MB.pn = 0;
+  closePanel(true);
   mbEl.setAttribute('aria-hidden', 'false'); mbUI(); play('page');
   setTimeout(() => { if (MB.open) mbNextB.focus({preventScroll: true}); }, 900);
 }
 function mbHide(done) {
   if (!MB.open) return;
-  MB.open = false; if (done) MB.seen = true;
+  MB.open = false;
   mbEl.setAttribute('aria-hidden', 'true');
-  setTimeout(() => mbOpenBtn.focus({preventScroll: true}), 50);
+  if (done) { MB.seen = true; setTimeout(museumToLift, 650); }   /* read to the end: straight on, back to the lift */
+  else setTimeout(() => mbOpenBtn.focus({preventScroll: true}), 50);
 }
+/* buttons and keys glide a whole page */
 function mbStep(d) {
   if (!MB.open || MB.t < .6) return;
-  const port = mbPortrait();
-  if (d > 0) {
-    if (port && MB.side === 0) MB.side = 1;
-    else if (MB.ft < MB_P) { MB.ft++; MB.side = 0; play('page'); }
-    else return mbHide(true);
-  } else {
-    if (port && MB.side === 1) MB.side = 0;
-    else if (MB.ft > 0) { MB.ft--; MB.side = port ? 1 : 0; play('page'); }
-    else return mbHide(false);
-  }
-  mbUI();
+  const t = Math.round(MB.qt) + d;
+  if (t > mbQmax()) return mbHide(true);
+  if (t < 0) return mbHide(false);
+  MB.qt = t; mbUI();
+}
+/* scrolling turns the page under your hand: the sheet follows the wheel, and settles on the nearest page when you stop */
+let mbIdle = 0;
+function mbScrub(dq) {
+  if (!MB.open || MB.t < .6) return;
+  const max = mbQmax();
+  if ((MB.qt >= max - .001 && dq > 0) || (MB.qt <= .001 && dq < 0)) {
+    MB.over += dq; clearTimeout(MB.overT); MB.overT = setTimeout(() => MB.over = 0, 900);   /* keep pushing past the last page (or before the first) to leave */
+    if (MB.over > .45) return mbHide(true);
+    if (MB.over < -.45) return mbHide(false);
+  } else MB.over = 0;
+  if (!mbIdle) MB.base = Math.round(MB.qt);
+  MB.qt = clamp(MB.qt + dq, 0, max); mbUI();
+  clearTimeout(mbIdle);
+  mbIdle = setTimeout(() => {                         /* settle: a small push still finishes the turn in the way you were going */
+    mbIdle = 0; const d = MB.qt - MB.base;
+    MB.qt = Math.abs(d) < .1 ? MB.base : d > 0 ? Math.min(mbQmax(), Math.max(MB.base + 1, Math.round(MB.qt))) : Math.max(0, Math.min(MB.base - 1, Math.round(MB.qt)));
+    mbUI();
+  }, 160);
 }
 mbOpenBtn.addEventListener('click', mbShow);
 $('#mbBack').addEventListener('click', () => mbHide(false));
 mbPrevB.addEventListener('click', () => mbStep(-1));
 mbNextB.addEventListener('click', () => mbStep(1));
-let mbWheelT = 0, mbTY = null, mbTX = null;
-/* while the folio is open the page itself stays put: wheel and swipes turn pages instead */
-addEventListener('wheel', e => { if (MB.open) e.preventDefault(); }, {passive: false});
-addEventListener('touchmove', e => { if (MB.open) e.preventDefault(); }, {passive: false});
+/* while the folio is open the page itself stays put: wheel and swipes drive the book instead */
 addEventListener('wheel', e => {
+  if (!MB.open && MB.t < .02 && !backBusy && !(performance.now() < (MB.cool || 0))) return;
+  e.preventDefault(); e.stopImmediatePropagation();   /* the museum underneath never sees these, nor does the walk back to the lift */
   if (!MB.open) return;
-  const now = performance.now(); if (Math.abs(e.deltaY) < 4 || now - mbWheelT < 450) { if (Math.abs(e.deltaY) >= 4) mbWheelT = now; return; }
-  mbWheelT = now; mbStep(e.deltaY > 0 ? 1 : -1);
-}, {passive: true});
+  const d = e.deltaMode === 1 ? e.deltaY*32 : e.deltaMode === 2 ? e.deltaY*innerHeight : e.deltaY;
+  mbScrub(clamp(d/(innerHeight*.85), -.35, .35));
+}, {passive: false, capture: true});
 addEventListener('keydown', e => {
   if (!MB.open) return;
+  e.stopImmediatePropagation();
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); mbStep(1); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); mbStep(-1); }
   else if (e.key === 'Escape') mbHide(false);
-});
-mbEl.addEventListener('touchstart', e => { mbTX = e.touches[0].clientX; mbTY = e.touches[0].clientY; }, {passive: true});
-mbEl.addEventListener('touchend', e => {
-  if (mbTX == null) return; const dx = e.changedTouches[0].clientX - mbTX, dy = e.changedTouches[0].clientY - mbTY; mbTX = mbTY = null;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) > 40) mbStep((Math.abs(dx) > Math.abs(dy) ? -dx : -dy) > 0 ? 1 : -1);
-}, {passive: true});
+}, true);
+let mbTY = null;
+mbEl.addEventListener('touchstart', e => { mbTY = [e.touches[0].clientX, e.touches[0].clientY]; }, {passive: true});
+addEventListener('touchmove', e => {
+  if (!MB.open && MB.t < .02) return; e.preventDefault(); e.stopImmediatePropagation();
+  if (!MB.open) return;
+  if (!mbTY) return;
+  const x = e.touches[0].clientX, y = e.touches[0].clientY, dx = mbTY[0] - x, dy = mbTY[1] - y;
+  mbTY = [x, y];
+  mbScrub((Math.abs(dx) > Math.abs(dy) ? dx/innerWidth : dy/innerHeight)*1.4);
+}, {passive: false, capture: true});
+mbEl.addEventListener('touchend', () => { mbTY = null; }, {passive: true});
 (function mbLoop() {
   const tgt = MB.open ? 1 : 0;
   if (tgt || MB.t > 0) {
     MB.t += (tgt - MB.t)*.055; if (Math.abs(tgt - MB.t) < .002) MB.t = tgt;
-    MB.f += (MB.ft - MB.f)*.085; if (Math.abs(MB.ft - MB.f) < .001) MB.f = MB.ft;
-    MB.sideT += (MB.side - MB.sideT)*.1; if (Math.abs(MB.side - MB.sideT) < .001) MB.sideT = MB.side;
+    MB.q += (MB.qt - MB.q)*.14; if (Math.abs(MB.qt - MB.q) < .0008) MB.q = MB.qt;
+    const {f, side} = mbSplit(clamp(MB.q, 0, mbQmax()));
+    const pn = Math.round(f); if (pn !== MB.pn) { MB.pn = pn; play('page'); }
     const vw = innerWidth, vh = innerHeight, port = mbPortrait();
     const o = ss(seg(MB.t, .3, .9)), e2 = ss(seg(MB.t, .45, 1));
     mbEl.classList.toggle('on', MB.t > .01); document.body.classList.toggle('folio-open', MB.t > .01); mbEl.style.setProperty('--o', o.toFixed(3));
     const k = port ? Math.min(vw*.94/(MB_W/2), (vh - 140)/MB_H) : Math.min(vw*.88/MB_W, (vh - 150)/MB_H);
     const k2 = k*(.9 + .1*e2);
-    const cx = port ? MB_W/4 + MB.sideT*MB_W/2 : MB_W/2;
+    const cx = port ? MB_W/4 + side*MB_W/2 : MB_W/2;
     const x = vw/2 - cx*k2, y = (vh - MB_H*k2)/2 - 6 + (1 - e2)*60;
     mbBook.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k2.toFixed(4)})`;
     mbBook.style.opacity = e2.toFixed(3);
-    mbPages(MB.f);
+    mbPages(f);
   } else if (mbEl.classList.contains('on')) { mbEl.classList.remove('on'); document.body.classList.remove('folio-open'); }
   requestAnimationFrame(mbLoop);
 })();
