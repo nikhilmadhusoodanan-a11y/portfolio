@@ -56,8 +56,8 @@ button{font:inherit;color:inherit}
 .pg-hint{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:6;font:700 15px/1 Archivo,sans-serif;color:#f3ece1;background:rgba(20,10,4,.55);padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
 .pg-hint.on{opacity:1}
 .fscene.roomda{background:#c9c3ba;overflow:hidden}
-.fscene.roomda::before{display:block!important;content:'';position:absolute;inset:-12%;height:auto;transform:none;background:url(da-vidp/f000.webp) 50% 50%/cover;filter:blur(28px) brightness(.92) saturate(1.05)}
-.fscene.roomda::after{display:block!important;content:'';position:absolute;inset:0;height:auto;transform:none;background:url(da-vidp/f000.webp) 50% 60%/cover no-repeat}
+.fscene.roomda::before{display:block!important;content:'';position:absolute;inset:-12%;height:auto;transform:none;background:url(da-vidq/f000.webp) 50% 50%/cover;filter:blur(28px) brightness(.92) saturate(1.05)}
+.fscene.roomda::after{display:block!important;content:'';position:absolute;inset:0;height:auto;transform:none;background:url(da-vidq/f000.webp) 50% 60%/cover no-repeat}
 .da-cv{position:absolute;inset:0;width:100%;height:100%;will-change:filter,opacity}
 .da-bgcv{position:absolute;inset:-8%;width:116%;height:116%;filter:blur(28px) brightness(.92) saturate(1.05)}
 .fscene.roomda .fs-in{display:none}
@@ -65,17 +65,31 @@ button{font:inherit;color:inherit}
 .da.on{visibility:visible}
 .da-room{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;max-width:none;pointer-events:none;user-select:none}
 .da-book{position:absolute;opacity:0;--u:1;transform-origin:0 0}
+.da-grain{position:absolute;inset:-60px;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:daGrain .5s steps(4) infinite}
+@keyframes daGrain{0%{translate:0 0}25%{translate:-31px 17px}50%{translate:23px -29px}75%{translate:-13px -11px}100%{translate:0 0}}
 .da-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 52%,rgba(24,16,10,0) 58%,rgba(24,16,10,.34) 100%)}
-.bk-pages{position:absolute;inset:0;perspective:3000px;transform-style:preserve-3d}
+.bk-pages{position:absolute;inset:0;perspective:1500px;transform-style:preserve-3d}
 .bk-page,.bk-leaf{position:absolute;top:0;width:50%;height:100%}
 .bk-l{left:0}.bk-r{left:50%}
-.bk-leaf{left:50%;transform-origin:0 50%;transform-style:preserve-3d;--sh:0}
-.bk-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bk-back{transform:rotateY(180deg)}
-.bk-page,.bk-face{overflow:hidden;color:#2a2622;font-family:'Inter Tight',Archivo,sans-serif}
-.bk-l,.bk-back{background:linear-gradient(90deg,#d9d1c6 0,#e4ddd3 6%,#e4ddd3 86%,#cdc4b8 100%)}
-.bk-r,.bk-front{background:linear-gradient(90deg,#c9c0b4 0,#e1dad0 8%,#e4ddd3 94%,#dbd3c8 100%)}
-.bk-face::after{content:'';position:absolute;inset:0;background:#000;opacity:var(--sh);pointer-events:none}
+.bk-leaf{left:50%;transform-style:preserve-3d}
+/* a leaf is a chain of thin strips, each hinged on the one before, so the paper bends as it turns */
+.bk-s{position:absolute;top:0;left:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
+.bk-s .bk-s{left:100%}
+.bk-f{position:absolute;inset:0 -1px 0 0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bk-fb{transform:rotateY(180deg)}
+.bk-w{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
+.bk-w>.bk-f{inset:0}.bk-w>.bk-f>.bk-c{left:0;width:100%}
+.bk-leaf.flat>.bk-s,.bk-leaf:not(.flat)>.bk-w{display:none}
+.bk-c{position:absolute;top:0;height:100%}
+.bk-f::after{content:'';position:absolute;inset:0;pointer-events:none}
+.bk-f::after{background:linear-gradient(90deg,rgba(46,30,18,var(--a,0)),rgba(46,30,18,var(--b,0)))}
+.bk-cast{position:absolute;top:0;width:50%;height:100%;pointer-events:none;opacity:0;transform:translateZ(.5px)}
+.bk-cast.r{left:50%;background:linear-gradient(90deg,rgba(38,24,14,.42) 0,rgba(38,24,14,.16) calc(var(--w,0%)*.6),rgba(38,24,14,0) var(--w,0%))}
+.bk-cast.l{left:0;background:linear-gradient(270deg,rgba(38,24,14,.42) 0,rgba(38,24,14,.16) calc(var(--w,0%)*.6),rgba(38,24,14,0) var(--w,0%))}
+.bk-page,.bk-c{overflow:hidden;color:#2a2622;font-family:'Inter Tight',Archivo,sans-serif}
+/* warm paper, with the gutter falling into shade and a soft fall-off at the outer edge */
+.bk-l,.bk-cb{background:linear-gradient(90deg,#ddd3c4 0,#ece5d9 5%,#efe9de 80%,#e6ddcf 93%,#c9bba8 100%)}
+.bk-r,.bk-cf{background:linear-gradient(90deg,#c4b5a1 0,#e3d9ca 7%,#efe9de 20%,#ece5d9 95%,#ddd3c4 100%)}
 .bk-sun{position:absolute;inset:-4%;pointer-events:none;mix-blend-mode:multiply;opacity:.9;filter:blur(calc(var(--u)*10px));
   background:repeating-linear-gradient(118deg,rgba(120,84,50,0) 0,rgba(120,84,50,0) calc(var(--u)*70px),rgba(120,84,50,.22) calc(var(--u)*110px),rgba(120,84,50,.22) calc(var(--u)*170px),rgba(120,84,50,0) calc(var(--u)*210px),rgba(120,84,50,0) calc(var(--u)*260px))}
 .bp-in{position:absolute;inset:0;padding:calc(var(--u)*72px) calc(var(--u)*80px) calc(var(--u)*60px);display:flex;flex-direction:column}
@@ -88,7 +102,7 @@ button{font:inherit;color:inherit}
 .bp-in ol li{display:flex;gap:calc(var(--u)*14px);padding:calc(var(--u)*5px) 0;font-size:calc(var(--u)*13px);color:#4a443e}
 .bp-in ol li span{color:#9a8f83;font-variant-numeric:tabular-nums}
 .bp-pic{padding:calc(var(--u)*34px) calc(var(--u)*34px) calc(var(--u)*34px) calc(var(--u)*20px)}
-.bk-l .bp-pic,.bk-back .bp-pic{padding:calc(var(--u)*34px) calc(var(--u)*20px) calc(var(--u)*34px) calc(var(--u)*34px)}
+.bk-l .bp-pic,.bk-cb .bp-pic{padding:calc(var(--u)*34px) calc(var(--u)*20px) calc(var(--u)*34px) calc(var(--u)*34px)}
 .bp-pic img{flex:1;min-height:0;width:100%;object-fit:cover}
 .bp-hero2{position:absolute;inset:0}
 .bp-sq2{position:absolute;left:15%;top:11%;width:59%;height:43%}.bp-sq2 img{width:100%;height:100%;object-fit:cover;object-position:35% 65%;display:block}
@@ -100,11 +114,11 @@ button{font:inherit;color:inherit}
 .bk-light{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:multiply;opacity:0;z-index:50;background:linear-gradient(90deg,rgba(60,40,25,0) 42%,rgba(60,40,25,.14) 49%,rgba(60,40,25,.26) 50%,rgba(60,40,25,.14) 51%,rgba(60,40,25,0) 58%)}
 .bk-light .bk-sun{opacity:.6}
 .da-warp{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;max-width:none;pointer-events:none;user-select:none;will-change:transform,opacity}
+.bp-ph{flex:1;position:relative;background:linear-gradient(160deg,#e2d8c9,#d6cab8);box-shadow:inset 0 0 0 1px rgba(80,60,40,.08)}
+.bp-ph::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(118deg,rgba(255,248,236,0) 0 38px,rgba(255,248,236,.16) 38px 64px);opacity:.8}
+.bp-cap{display:flex;justify-content:space-between;margin-top:calc(var(--u)*10px);font:400 calc(var(--u)*10px)/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8d8172}
 .bp-hero{align-items:center;justify-content:center;gap:18px}
 .bp-sq{width:56%;aspect-ratio:1.15}.bp-sq img{width:100%;height:100%;object-fit:cover;object-position:30% 60%;display:block}
-.bp-ph{flex:1;display:grid;place-items:center;align-content:center;gap:calc(var(--u)*6px);background:#e6e0d6;border:1px solid #d6cdbf}
-.bp-ph span{font:200 calc(var(--u)*80px)/1 'Inter Tight',Archivo,sans-serif;color:#cbbfae}
-.bp-ph em{font-style:normal;font-size:calc(var(--u)*11px);letter-spacing:.14em;text-transform:uppercase;color:#a0958a}
 .da-cap{position:absolute;left:50%;bottom:16px;translate:-50% 0;font:600 13px/1 Archivo,sans-serif;letter-spacing:.06em;color:#f3ece1;background:rgba(28,22,17,.62);padding:9px 14px;border-radius:99px;opacity:0;white-space:nowrap}
 .da .pg-back{opacity:0}.da.on .pg-back{opacity:1}
 
@@ -483,9 +497,10 @@ body.pan .shint{bottom:76px}
 <div class="da" id="da" aria-label="Development Archive: a book of projects">
   <canvas class="da-bgcv" id="daBgCv" aria-hidden="true"></canvas>
   <canvas class="da-cv" id="daCv" aria-hidden="true"></canvas>
-  <img class="da-warp" id="daLast" src="da-vidp/f076.webp" width="900" height="1600" alt="" aria-hidden="true">
+  <img class="da-warp" id="daLast" src="da-vidq/f076.webp" width="1080" height="1920" alt="" aria-hidden="true">
   <img class="da-warp" id="daRef" src="da-top.jpg" width="1672" height="941" alt="" aria-hidden="true">
   <div class="da-book" id="daBook"><div class="bk-pages"></div><div class="bk-light" aria-hidden="true"><div class="bk-sun"></div></div></div>
+  <div class="da-grain" aria-hidden="true"></div>
   <div class="da-vig" aria-hidden="true"></div>
   <div class="da-cap" id="daCap"><span id="daNum">Contents</span> · scroll to turn the page</div>
   <button class="pg-back" id="daBack" type="button">← Back to the lift</button>
@@ -1733,7 +1748,7 @@ const daEl = $('#da'), daBook = $('#daBook'), daHint = $('#daHint'), daNum = $('
 /* the walk-in is your camera video, played by the scroll: 96 frames, from the room down to the open book */
 const REF = {W: 1672, H: 941, book: [[190, 256], [1497, 258], [1527, 706], [176, 713]]};
 REF.bx0 = 176; REF.bx1 = 1527; REF.by0 = 246; REF.by1 = 716;
-const SEQ = {n: 77, W: 900, H: 1600, dir: 'da-vidp', book: [[437.5, 737.5], [863.75, 988.75], [424.38, 1228.75], [45.62, 882.5]]};
+const SEQ = {n: 77, W: 1080, H: 1920, dir: 'da-vidq', book: [[525, 885], [1036.5, 1186.5], [509.25, 1474.5], [54.75, 1059]]};
 const daLight = document.querySelector('#daBook .bk-light');
 const daLastEl = $('#daLast'), daRef = $('#daRef'), daRefImg = daRef;
 const daCv = $('#daCv'), daCtx = daCv.getContext('2d'), daBg = $('#daBgCv'), daBgCtx = daBg.getContext('2d'), daImgs = [];
@@ -1761,7 +1776,8 @@ function daDraw(fi, R) {
   const sw = Math.min(SEQ.W, SEQ.H*bw/bh), sh = sw*bh/bw;
   daBgCtx.drawImage(daImgs[i0], (SEQ.W - sw)/2, (SEQ.H - sh)/2, sw, sh, 0, 0, bw, bh);
 }
-const DA_PAGES = {w: 1240, h: 425};                         /* the book's pages, flat (two pages side by side) */
+const DA_PAGES = {w: 1240, h: 425};
+const DA_STRIPS = 14;                                       /* how finely a turning leaf can bend */                         /* the book's pages, flat (two pages side by side) */
 /* perspective (homography) taking the four corners of a w×h box onto four points */
 function solveH(P, Q) {
   const A = [], B = [];
@@ -1831,25 +1847,60 @@ sfx.page = () => { hiss(.34, 3400, 1300, .1, .7); hiss(.14, 1100, 700, .05, 1, .
   const P = DA.projects.length, esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const num = i => String(i).padStart(2, '0');
   const textPage = (pr, i) => `<div class="bp-in"><div class="bp-k">${num(i)}</div><h3>${esc(pr.title)}</h3><i class="bp-rule"></i><div class="bp-m">${esc(pr.meta)}</div><p>${esc(pr.text)}</p></div>`;
-  const picPage = (pr, i) => `<div class="bp-in bp-pic">${pr.img ? `<img src="${esc(pr.img)}" alt="${esc(pr.title)}">` : `<div class="bp-ph"><span>${num(i)}</span><em>Images coming soon</em></div>`}</div>`;
+  const picPage = (pr, i) => `<div class="bp-in bp-pic">${pr.img ? `<img src="${esc(pr.img)}" alt="${esc(pr.title)}">` : `<div class="bp-ph"></div>`}<div class="bp-cap"><span>Plate ${num(i)}</span><span>${pr.img ? esc(pr.title) : 'Images to come'}</span></div></div>`;
   const intro = `<div class="bp-full"><img src="da-spread-l.jpg" alt=""><img class="bp-top" src="da-top-l.jpg" alt=""></div>`;
   const introPic = `<div class="bp-full"><img src="da-spread-r.jpg" alt=""><img class="bp-top" src="da-top-r.jpg" alt="Material Explorations"></div>`;
   /* spread 0: title and contents | a picture; spread s: the story of project s | its pictures */
   const L = [intro], R = [introPic];
   for (let s = 1; s <= P; s++) { L[s] = textPage(DA.projects[s - 1], s); R[s] = picPage(DA.projects[s - 1], s); }
   let h = `<div class="bk-page bk-l">${L[0]}</div><div class="bk-page bk-r">${R[P]}</div>`;
-  for (let k = 0; k < P; k++) h += `<div class="bk-leaf" data-k="${k}"><div class="bk-face bk-front">${R[k]}</div><div class="bk-face bk-back">${L[k + 1]}</div></div>`;
+  const N = DA_STRIPS, pw = DA_PAGES.w/2, sw = pw/N;
+  for (let k = 0; k < P; k++) {
+    let chain = '';
+    for (let i = N - 1; i >= 0; i--) chain = `<div class="bk-s" style="width:${sw}px"><div class="bk-f"><div class="bk-c bk-cf" style="width:${pw}px;left:${-i*sw}px">${R[k]}</div></div><div class="bk-f bk-fb"><div class="bk-c bk-cb" style="width:${pw}px;left:${-(pw - (i + 1)*sw)}px">${L[k + 1]}</div></div>${chain}</div>`;
+    h += `<div class="bk-leaf flat" data-k="${k}"><div class="bk-w"><div class="bk-f"><div class="bk-c bk-cf">${R[k]}</div></div><div class="bk-f bk-fb"><div class="bk-c bk-cb">${L[k + 1]}</div></div></div>${chain}</div>`;
+  }
+  h += `<div class="bk-cast l"></div><div class="bk-cast r"></div>`;
   daBook.querySelector('.bk-pages').innerHTML = h;
 })();
 const daLeaves = [...daBook.querySelectorAll('.bk-leaf')];
+const daCastL = daBook.querySelector('.bk-cast.l'), daCastR = daBook.querySelector('.bk-cast.r'), daLeafT = [];
+const daSm = x => x*x*(3 - 2*x);
+/* turn a leaf like paper: the free edge leads and the spine follows, so the sheet lifts, arcs over and settles.
+   Every strip gets its own light: it darkens as it tilts away and catches a soft highlight along the bend. */
+function daLeaf(lf, t) {
+  const S = lf._s || (lf._s = [...lf.querySelectorAll('.bk-s')].map(el => ({el, f: el.children[0], b: el.children[1]})));
+  const N = S.length, K = .55, ang = u => -180*daSm(clamp(t*(1 + K) - K*(1 - u)));
+  const dark = th => .3*Math.pow(Math.abs(Math.sin(th*Math.PI/180)), 1.4);
+  let prev = 0, prevD = dark(ang(0));
+  for (let i = 0; i < N; i++) {
+    const th = ang((i + .5)/N), d = dark(th), r = th - prev;
+    S[i].el.style.transform = `rotateY(${r.toFixed(2)}deg)`;
+    S[i].f.style.setProperty('--a', prevD.toFixed(3)); S[i].f.style.setProperty('--b', d.toFixed(3));
+    S[i].b.style.setProperty('--a', d.toFixed(3)); S[i].b.style.setProperty('--b', prevD.toFixed(3));   /* the back face is mirrored */
+    prev = th; prevD = d;
+  }
+}
 function daPages(f) {
   const P = DA.projects.length;
+  let cl = 0, cr = 0, wl = 0, wr = 0;
   daLeaves.forEach((lf, k) => {
-    const t = clamp(f - k), a = -180*(t*t*(3 - 2*t));
-    lf.style.transform = `rotateY(${a.toFixed(2)}deg)`;
+    const t = clamp(f - k);
     lf.style.zIndex = t > .5 ? k + 1 : 2*P - k;
-    lf.style.setProperty('--sh', (Math.sin(Math.PI*t)*.35).toFixed(3));
+    if (daLeafT[k] !== t) {
+      const flat = t <= 0 || t >= 1;                 /* at rest a leaf is one clean sheet; it only splits into strips to bend */
+      lf.classList.toggle('flat', flat);
+      if (flat) lf.firstElementChild.style.transform = t >= 1 ? 'rotateY(-180deg)' : 'none'; else daLeaf(lf, t);
+      daLeafT[k] = t;
+    }
+    if (t > 0 && t < 1) {                         /* the lifted sheet throws a shadow on the page beneath it */
+      const lift = Math.sin(Math.PI*t);
+      if (t < .5) { cr = Math.max(cr, lift*(1 - t)*1.1); wr = Math.max(wr, (1 - t)*90); }
+      else { cl = Math.max(cl, lift*t*1.1); wl = Math.max(wl, t*90); }
+    }
   });
+  daCastR.style.opacity = cr.toFixed(3); daCastR.style.setProperty('--w', wr.toFixed(1) + '%');
+  daCastL.style.opacity = cl.toFixed(3); daCastL.style.setProperty('--w', wl.toFixed(1) + '%');
   const n = Math.round(f);
   daNum.textContent = n === 0 ? 'Development Archive' : String(n).padStart(2, '0') + ' / ' + String(P).padStart(2, '0');
 }
