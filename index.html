@@ -96,7 +96,10 @@ button{font:inherit;color:inherit}
 .bp-t2{position:absolute;left:7%;top:62%;font:300 34px/1.12 'Inter Tight',Archivo,sans-serif;color:#2a2622}
 .bp-r2{position:absolute;left:7%;top:81%;width:34px;height:1px;background:#2a2622}
 .bp-n2{position:absolute;right:4%;top:58%;font:400 12px/1 'Inter Tight',Archivo,sans-serif;color:#6b635b}
-.bp-full{position:absolute;inset:0}.bp-full img{width:100%;height:100%;object-fit:cover;display:block}
+.bp-full{position:absolute;inset:0}.bp-full img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}.bp-full .bp-top{opacity:var(--rs,0)}
+.bk-light{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:multiply;opacity:0;z-index:50;background:linear-gradient(90deg,rgba(60,40,25,0) 42%,rgba(60,40,25,.14) 49%,rgba(60,40,25,.26) 50%,rgba(60,40,25,.14) 51%,rgba(60,40,25,0) 58%)}
+.bk-light .bk-sun{opacity:.6}
+.da-warp{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;max-width:none;pointer-events:none;user-select:none;will-change:transform,opacity}
 .bp-hero{align-items:center;justify-content:center;gap:18px}
 .bp-sq{width:56%;aspect-ratio:1.15}.bp-sq img{width:100%;height:100%;object-fit:cover;object-position:30% 60%;display:block}
 .bp-ph{flex:1;display:grid;place-items:center;align-content:center;gap:calc(var(--u)*6px);background:#e6e0d6;border:1px solid #d6cdbf}
@@ -480,7 +483,9 @@ body.pan .shint{bottom:76px}
 <div class="da" id="da" aria-label="Development Archive: a book of projects">
   <canvas class="da-bgcv" id="daBgCv" aria-hidden="true"></canvas>
   <canvas class="da-cv" id="daCv" aria-hidden="true"></canvas>
-  <div class="da-book" id="daBook"><div class="bk-pages"></div></div>
+  <img class="da-warp" id="daLast" src="da-vidp/f076.webp" width="900" height="1600" alt="" aria-hidden="true">
+  <img class="da-warp" id="daRef" src="da-top.jpg" width="1672" height="941" alt="" aria-hidden="true">
+  <div class="da-book" id="daBook"><div class="bk-pages"></div><div class="bk-light" aria-hidden="true"><div class="bk-sun"></div></div></div>
   <div class="da-vig" aria-hidden="true"></div>
   <div class="da-cap" id="daCap"><span id="daNum">Contents</span> · scroll to turn the page</div>
   <button class="pg-back" id="daBack" type="button">← Back to the lift</button>
@@ -1726,7 +1731,11 @@ const daEl = $('#da'), daBook = $('#daBook'), daHint = $('#daHint'), daNum = $('
    book's right-hand page (left, top, right, bottom corner), so the camera can be carried smoothly from
    one photograph into the next with the book held in place, turning as the viewpoint turns. */
 /* the walk-in is your camera video, played by the scroll: 96 frames, from the room down to the open book */
+const REF = {W: 1672, H: 941, book: [[190, 256], [1497, 258], [1527, 706], [176, 713]]};
+REF.bx0 = 176; REF.bx1 = 1527; REF.by0 = 246; REF.by1 = 716;
 const SEQ = {n: 77, W: 900, H: 1600, dir: 'da-vidp', book: [[437.5, 737.5], [863.75, 988.75], [424.38, 1228.75], [45.62, 882.5]]};
+const daLight = document.querySelector('#daBook .bk-light');
+const daLastEl = $('#daLast'), daRef = $('#daRef'), daRefImg = daRef;
 const daCv = $('#daCv'), daCtx = daCv.getContext('2d'), daBg = $('#daBgCv'), daBgCtx = daBg.getContext('2d'), daImgs = [];
 function daLoad() {
   if (daImgs.length) return;
@@ -1752,8 +1761,27 @@ function daDraw(fi, R) {
   const sw = Math.min(SEQ.W, SEQ.H*bw/bh), sh = sw*bh/bw;
   daBgCtx.drawImage(daImgs[i0], (SEQ.W - sw)/2, (SEQ.H - sh)/2, sw, sh, 0, 0, bw, bh);
 }
-const DA_PAGES = {w: 1240, h: 700};                         /* the book's pages, flat (two pages side by side) */
+const DA_PAGES = {w: 1240, h: 425};                         /* the book's pages, flat (two pages side by side) */
 /* perspective (homography) taking the four corners of a w×h box onto four points */
+function solveH(P, Q) {
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = P[i], [u, v] = Q[i]; A.push([x, y, 1, 0, 0, 0, -u*x, -u*y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v*x, -v*y]); B.push(v); }
+  for (let c = 0; c < 8; c++) {
+    let r = c; for (let k = c + 1; k < 8; k++) if (Math.abs(A[k][c]) > Math.abs(A[r][c])) r = k;
+    [A[c], A[r]] = [A[r], A[c]]; [B[c], B[r]] = [B[r], B[c]];
+    for (let k = c + 1; k < 8; k++) { const f = A[k][c]/A[c][c]; for (let j = c; j < 8; j++) A[k][j] -= f*A[c][j]; B[k] -= f*B[c]; }
+  }
+  const x = Array(8).fill(0);
+  for (let c = 7; c >= 0; c--) { let t = B[c]; for (let j = c + 1; j < 8; j++) t -= A[c][j]*x[j]; x[c] = t/A[c][c]; }
+  return x;
+}
+/* place a whole w×h picture so that four marked points in it land on four screen points */
+function warpTo(el, w, h, P, Q) {
+  const [a, b, c, d, e, f, g, hh] = solveH(P, Q);
+  const pts = [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => { const z = g*x + hh*y + 1; return z > .05 ? [(a*x + b*y + c)/z, (d*x + e*y + f)/z] : null; });
+  if (pts.includes(null)) { el.style.opacity = '0'; return false; }
+  el.style.transform = homog(w, h, pts); return true;
+}
 function homog(w, h, Q) {
   const P = [[0, 0], [w, 0], [w, h], [0, h]], A = [], B = [];
   for (let i = 0; i < 4; i++) {
@@ -1804,8 +1832,8 @@ sfx.page = () => { hiss(.34, 3400, 1300, .1, .7); hiss(.14, 1100, 700, .05, 1, .
   const num = i => String(i).padStart(2, '0');
   const textPage = (pr, i) => `<div class="bp-in"><div class="bp-k">${num(i)}</div><h3>${esc(pr.title)}</h3><i class="bp-rule"></i><div class="bp-m">${esc(pr.meta)}</div><p>${esc(pr.text)}</p></div>`;
   const picPage = (pr, i) => `<div class="bp-in bp-pic">${pr.img ? `<img src="${esc(pr.img)}" alt="${esc(pr.title)}">` : `<div class="bp-ph"><span>${num(i)}</span><em>Images coming soon</em></div>`}</div>`;
-  const intro = `<div class="bp-full"><img src="da-spread-l.jpg" alt=""></div>`;
-  const introPic = `<div class="bp-full"><img src="da-spread-r.jpg" alt=""></div>`;
+  const intro = `<div class="bp-full"><img src="da-spread-l.jpg" alt=""><img class="bp-top" src="da-top-l.jpg" alt=""></div>`;
+  const introPic = `<div class="bp-full"><img src="da-spread-r.jpg" alt=""><img class="bp-top" src="da-top-r.jpg" alt="Material Explorations"></div>`;
   /* spread 0: title and contents | a picture; spread s: the story of project s | its pictures */
   const L = [intro], R = [introPic];
   for (let s = 1; s <= P; s++) { L[s] = textPage(DA.projects[s - 1], s); R[s] = picPage(DA.projects[s - 1], s); }
@@ -1867,19 +1895,38 @@ function daRender() {
   const q = SEQ.book.map(([x, y]) => [R.x + x*R.s, R.y + y*R.s]);
   daBook.style.opacity = easeS(seg(p, .9, .97)).toFixed(3);
   daBook.style.left = '0'; daBook.style.top = '0'; daBook.style.width = DA_PAGES.w + 'px'; daBook.style.height = DA_PAGES.h + 'px';
-  daBook.style.transform = homog(DA_PAGES.w, DA_PAGES.h, q);
-  daCapBox.style.opacity = seg(p, .96, 1).toFixed(3);
-  daPages(Math.max(0, DA.p - 1));
+  /* then the camera rises overhead: the book swings flat and square to the screen, the floor turns with it,
+     and the pages are laid open, ready to read */
+  const t = clamp(DA.p - 1), ts = easeIO(t);
+  if (t > 0) {
+    const rk = Math.max(vw/REF.W, vh/REF.H), rs = Math.min(rk, vw*.94/(REF.bx1 - REF.bx0), vh*.8/(REF.by1 - REF.by0));
+    const rx = vw/2 - (REF.bx0 + REF.bx1)/2*rs, ry = vh/2 - (REF.by0 + REF.by1)/2*rs;
+    const qR = REF.book.map(([x, y]) => [rx + x*rs, ry + y*rs]);
+    const A = qSplit(q), B = qSplit(qR), c = [A.c[0] + (B.c[0] - A.c[0])*ts, A.c[1] + (B.c[1] - A.c[1])*ts], sz = Math.exp(A.L + (B.L - A.L)*ts);
+    const Qt = A.n.map((v, i) => [c[0] + (v[0] + (B.n[i][0] - v[0])*ts)*sz, c[1] + (v[1] + (B.n[i][1] - v[1])*ts)*sz]);
+    daBook.style.transform = homog(DA_PAGES.w, DA_PAGES.h, Qt);
+    if (warpTo(daLastEl, SEQ.W, SEQ.H, SEQ.book, Qt)) daLastEl.style.opacity = (1 - easeS(seg(t, .3, .75))).toFixed(3);
+    if (warpTo(daRef, REF.W, REF.H, REF.book, Qt)) daRef.style.opacity = easeS(seg(t, .12, .62)).toFixed(3);
+    daCv.style.opacity = '0';
+    daBook.style.setProperty('--rs', easeS(seg(t, .25, .75)).toFixed(3));
+    const bw = daBg.width, bh = daBg.height; if (daRefImg.complete && daRefImg.naturalWidth) { daBgCtx.globalAlpha = ts; daBgCtx.drawImage(daRefImg, 0, 0, bw, bh); }; daBgCtx.globalAlpha = 1;
+  } else {
+    daBook.style.transform = homog(DA_PAGES.w, DA_PAGES.h, q);
+    daLastEl.style.opacity = '0'; daRef.style.opacity = '0'; daCv.style.opacity = '1'; daBook.style.setProperty('--rs', '0');
+  }
+  daCapBox.style.opacity = seg(DA.p, 1.85, 2).toFixed(3);
+  daPages(Math.max(0, DA.p - 2));
+  daLight.style.opacity = clamp((DA.p - 2)/.5).toFixed(3);
 }
 /* one scroll track: 0 → 1 moves in on the book, 1 → 1+N turns the pages; up runs it all backwards */
 let daT = 0, daLast = 0, daLock = false, daShot = -1;
 const daActive = () => BM.on && BM.at === 3 && BM.open >= 1 && !BM.busy && !dlg.classList.contains('open') && !DA.busy;
-const daMax = () => 1 + DA.projects.length;
+const daMax = () => 2 + DA.projects.length;
 (function daLoop() {
   if (!DA.busy) {
     if (daT > 1 && performance.now() - daLast > 170) { const r = Math.round(daT); if (Math.abs(r - daT) > 1e-4) daT += (r - daT)*.2; if (Math.abs(r - daT) < 2e-3) daT = r; }
     if (Math.abs(daT - DA.p) > 1e-4) { DA.p += (daT - DA.p)*.1; if (Math.abs(daT - DA.p) < 4e-4) DA.p = daT; daRender(); }
-    const pg2 = DA.p >= 1 ? Math.round(DA.p - 1) : -1;
+    const pg2 = DA.p >= 2 ? Math.round(DA.p - 2) : -1;
     if (pg2 !== daShot) { if (pg2 > 0 || (daShot > 0 && pg2 === 0)) play('page'); daShot = pg2; }
   }
   requestAnimationFrame(daLoop);
