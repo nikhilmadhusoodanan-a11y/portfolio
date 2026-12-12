@@ -4,10 +4,10 @@ An interactive design portfolio by **Nikhil Krishna**, set inside a warm, copper
 
 ## What's inside
 
-- **The lift** — hover the resume in its wall holder and a hand picks it up and opens it; the photo sticker on the door opens an About me sheet. Call, mail and LinkedIn buttons on the panel.
+- **The lift** — hover the resume in its wall holder and click to lift it out and open it; the photo sticker on the door opens an About me sheet. Call, mail and LinkedIn buttons on the panel.
 - **Riding between floors** — scroll to ride, or press a floor button. The lift waits, the doors close, the window light streams past, it stops with a ding and the doors open.
-- **02 · Object Archive** — a sunlit, three-hall WebGL museum (three.js) with the product and furniture work, a map, a collection view and project panels. Scrolling past the last work walks you back into the lift.
-- **03 · The Playground** — the doors open onto a camera gallery; scrolling zooms into the camera's viewfinder and moves through photographs.
+- **02 · Development Archive** — a sunlit, three-hall WebGL museum (three.js) with the product and furniture work, a map, a collection view and project panels. Scrolling past the last work walks you back into the lift.
+- **04 · The Playground** — the doors open onto a camera gallery; scrolling zooms into the camera's viewfinder and moves through photographs.
 - **01 · Lobby** — the doors stay shut.
 
 Sound is synthesised in the browser with Web Audio; nothing is downloaded.
