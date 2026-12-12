@@ -123,6 +123,38 @@ button{font:inherit;color:inherit}
 .da .pg-back{opacity:0}.da.on .pg-back{opacity:1}
 
 .gal-hint{background:rgba(28,25,21,.82);z-index:9}
+/* 02 · the folio on the podium */
+.mb-open{position:fixed;left:50%;bottom:64px;z-index:9;translate:-50% 12px;opacity:0;pointer-events:none;display:flex;gap:10px;align-items:center;min-height:46px;padding:0 22px;border:0;border-radius:99px;background:#f3ece1;color:#1c1915;font:500 15px/1 'Inter Tight',Archivo,sans-serif;box-shadow:0 10px 30px rgba(40,26,12,.22);cursor:pointer;transition:opacity .45s,translate .45s,background .25s}
+.mb-open.on{opacity:1;pointer-events:auto;translate:-50% 0}
+.mb-open span{transition:transform .3s}.mb-open:hover{background:#fff}.mb-open:hover span{transform:translateY(3px)}
+.mb-open:focus-visible,.mb-ui button:focus-visible,#mbBack:focus-visible{outline:2px solid #c8682c;outline-offset:3px}
+.mb{position:fixed;inset:0;z-index:12;visibility:hidden;pointer-events:none;--o:0}
+.mb.on{visibility:visible;pointer-events:auto}
+.mb::before{content:'';position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 50%,rgba(34,25,16,.42),rgba(20,14,9,.8));opacity:var(--o)}
+body.folio-open .brand,body.folio-open .mnav,body.folio-open .map,body.folio-open .pill,body.folio-open .hit{opacity:0!important;pointer-events:none!important}
+.mb-book{position:absolute;left:0;top:0;width:1240px;height:800px;transform-origin:0 0;--u:1;opacity:0;box-shadow:0 50px 90px -30px rgba(20,12,6,.6)}
+.mb .pg-back{opacity:var(--o)}
+.mb-ui{position:absolute;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:5px;border-radius:99px;background:rgba(28,22,17,.66);color:#f3ece1;font:600 13px/1 Archivo,sans-serif;letter-spacing:.06em;opacity:var(--o)}
+.mb-ui span{min-width:92px;text-align:center}
+.mb-ui button{width:38px;height:38px;border:0;border-radius:50%;background:rgba(243,236,225,.12);color:#f3ece1;font-size:16px;cursor:pointer;transition:background .25s,transform .25s}
+.mb-ui button:hover{background:rgba(243,236,225,.26)}.mb-ui button:active{transform:scale(.92)}
+.mb-ui button:disabled{opacity:.3;cursor:default}
+.fo-in{position:absolute;inset:0;padding:70px 76px 60px;display:flex;flex-direction:column}
+.fo-k{display:flex;justify-content:space-between;font:400 12px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b8075}
+.fo-in h2{margin:auto 0 0;font:300 74px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:-.03em;color:#1f1b18}
+.fo-in h3{margin:auto 0 0;font:300 40px/1.08 'Inter Tight',Archivo,sans-serif;letter-spacing:-.015em;color:#1f1b18}
+.fo-sub{margin:14px 0 0;font:400 17px/1.4 'Inter Tight',Archivo,sans-serif;color:#4a443e;max-width:22ch}
+.fo-rule{display:block;width:40px;height:1px;background:#2a2622;margin:26px 0 20px}
+.fo-m{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#8b8075;margin-bottom:12px}
+.fo-in p{font-size:15px;line-height:1.6;margin:0;max-width:34ch;color:#4a443e}
+.fo-toc{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid rgba(42,38,34,.18)}
+.fo-toc li{display:flex;gap:16px;padding:9px 0;border-bottom:1px solid rgba(42,38,34,.1);font-size:14px;color:#3a332c}
+.fo-toc li span{width:26px;color:#9a8f83;font-variant-numeric:tabular-nums}.fo-toc li em{margin-left:auto;font-style:normal;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#9a8f83}
+.fo-plate{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:#f3eee5;box-shadow:inset 0 0 0 1px rgba(60,45,30,.12)}
+.fo-plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f3eee5}
+.fo-plate svg{width:86%;height:86%}
+.fo-cap{display:flex;justify-content:space-between;margin-top:12px;font:400 11px/1 'Inter Tight',Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8d8172}
+.fo-pic{padding:54px 60px 50px 44px}.bk-l .fo-pic,.bk-cb .fo-pic{padding:54px 44px 50px 60px}
 
 .cut{position:fixed;inset:0;background:#140a05;opacity:0;pointer-events:none;z-index:30}
 .hs{position:absolute;display:block;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -229,7 +261,7 @@ body.modal .gal{filter:brightness(.4) blur(3px)}
 .pill span:last-child{transition:transform .3s}.pill:hover span:last-child{transform:translateX(4px)}
 .pill.hide,body.pan-open .pill{opacity:0;pointer-events:none;transform:translateY(10px)}
 .hero{position:fixed;left:18px;bottom:18px;z-index:9;width:min(440px,calc(100vw - 36px));padding:26px 26px 24px;border-radius:4px;background:rgba(243,236,225,.97);color:#231d17;box-shadow:0 14px 40px rgba(60,40,20,.16);transform:translateY(16px)}
-.hero.on.show{opacity:1;pointer-events:auto;transform:none}
+.hero{display:none!important}
 .hero h1{margin:0 0 12px;font:500 clamp(28px,3.2vw,38px)/1.08 'Inter Tight',Archivo,sans-serif;letter-spacing:-.015em}
 .hero p{margin:0 0 20px;font:16px/1.45 'Inter Tight',Archivo,sans-serif;color:#3a3129}
 .hero button{min-height:46px;padding:0 20px;border:0;border-radius:3px;background:#1c1915;color:#f3ece1;font:500 15px/1 'Inter Tight',Archivo,sans-serif;cursor:pointer}
@@ -507,6 +539,12 @@ body.pan .shint{bottom:76px}
 </div>
 <div class="pg-hint" id="daHint" aria-hidden="true">Scroll to look at the book</div>
 <div class="pg-hint gal-hint" id="galHint" aria-hidden="true">Keep scrolling to head back to the lift</div>
+<button class="mb-open" id="mbOpen">Open the folio <span aria-hidden="true">↓</span></button>
+<section class="mb" id="mb" aria-hidden="true" aria-label="Folio: technical drawings and other products">
+  <div class="mb-book" id="mbBook"><div class="bk-pages"></div></div>
+  <button class="pg-back" id="mbBack">← Back to the museum</button>
+  <div class="mb-ui"><button id="mbPrev" aria-label="Previous page">←</button><span id="mbN"></span><button id="mbNext" aria-label="Next page">→</button></div>
+</section>
 
 <div class="hint" id="hint" hidden>← Swipe to look around the lift →</div>
 
@@ -922,7 +960,24 @@ const W = PR.map((p, i) => {
   return {h, th, fw, fh, ay, x: hallX(h) + R*Math.sin(th), z: R*Math.cos(th), yaw: Math.atan2(-Math.sin(th), -Math.cos(th))};
 });
 
-/* the walkway: intro view → works → passage → works … → a last look back */
+/* the folio: after the last canvas, a podium holds a book of technical drawings and other products.
+   Replace these entries with your own; an entry with an img shows that picture on its plate. */
+const FOLIO = {
+  title: 'Folio',
+  sub: 'Technical drawings and other products',
+  items: [
+    {kind: 'Technical drawing', title: 'Drawing set 01', meta: 'Orthographic views · scale 1:2', text: 'Placeholder. Add the drawing set, what it describes and how it was used.', img: ''},
+    {kind: 'Product', title: 'Product 01', meta: 'Year · role', text: 'Placeholder. A product you worked on: the brief, your part in it and the result.', img: ''},
+    {kind: 'Technical drawing', title: 'Drawing set 02', meta: 'Exploded view · assembly', text: 'Placeholder. Add the parts list, tolerances or notes worth showing.', img: ''},
+    {kind: 'Product', title: 'Product 02', meta: 'Year · role', text: 'Placeholder. Materials, process and where it ended up.', img: ''},
+    {kind: 'Technical drawing', title: 'Drawing set 03', meta: 'Sections · details', text: 'Placeholder. Joinery, sections or a detail you are proud of.', img: ''},
+    {kind: 'Product', title: 'Product 03', meta: 'Year · role', text: 'Placeholder. One more piece from the archive.', img: ''}
+  ]
+};
+const POD = {h: W.length ? W[W.length - 1].h : 0};
+POD.x = hallX(POD.h) + R*.38; POD.z = -R*.45; POD.top = -EYE + 322;   /* the open book sits on top, waist high */
+
+/* the walkway: intro view → works → passage → works … → the podium with the folio */
 const KEYS = [];
 const portraitNow = () => innerWidth/innerHeight < 1.1;
 function buildKeys() {
@@ -935,7 +990,7 @@ function buildKeys() {
     if (w.h !== lastH) { KEYS.push({x: (hallX(lastH) + hallX(w.h))/2, z: 0, yaw: -Math.PI/2, dwell: 0, move: .7, kind: 'pass'}); lastH = w.h; }
     KEYS.push({x: w.x - Math.sin(w.th)*dS, z: w.z - Math.cos(w.th)*dS, yaw: w.yaw, dwell: .55, move: .85, kind: 'work', i});
   });
-  KEYS.push({x: hallX(lastH) + R*.45, z: -120, yaw: Math.PI/2, dwell: .5, move: 0, kind: 'end'});
+  KEYS.push({x: POD.x, z: POD.z + (portraitNow() ? 760 : 600), yaw: 0, pitch: -.3, dwell: .5, move: 0, kind: 'end'});
   let t = 0;
   for (const k of KEYS) { k.t0 = t; t += k.dwell; k.t1 = t; t += k.move; k.t2 = t; }
   return KEYS[KEYS.length-1].t1;
@@ -1118,6 +1173,35 @@ function buildMuseum() {
   const stoneMat = new THREE.MeshStandardMaterial({map: tex(stoneCanvas(512, 1024, 1, 1, ['#d9c8ab', '#e6d7bf', '#d8c6a8', '#cdb999'])), roughness: .95});
   const pillar = new THREE.Mesh(rough(new THREE.CylinderGeometry(150, 175, H, 28, 24), .12), stoneMat);
   pillar.position.set(hallX(0) - 260, (CEIL - EYE)/2, -1020); scene3.add(pillar);
+  {
+    /* the podium: a stone pedestal with a cream top, and the folio lying open on it */
+    const pod = new THREE.Group(); pod.position.set(POD.x, 0, POD.z); scene3.add(pod);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(250, 300, 190), stoneMat); base.position.y = -EYE + 150; pod.add(base);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(320, 16, 240), cream); top.position.y = -EYE + 308; pod.add(top);
+    const sc = canvasOf(256, 256), sx = sc.getContext('2d'), sg = sx.createRadialGradient(128, 128, 20, 128, 128, 128);
+    sg.addColorStop(0, 'rgba(50,34,18,.42)'); sg.addColorStop(1, 'rgba(50,34,18,0)'); sx.fillStyle = sg; sx.fillRect(0, 0, 256, 256);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(560, 460), new THREE.MeshBasicMaterial({map: tex(sc), transparent: true, depthWrite: false}));
+    shadow.rotation.x = -Math.PI/2; shadow.position.set(30, -EYE + 1, -20); pod.add(shadow);
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(296, 8, 206), new THREE.MeshStandardMaterial({color: 0x2c2620, roughness: .7})); cover.position.y = -EYE + 320; pod.add(cover);
+    const pageTex = right => {
+      const c = canvasOf(512, 720), x = c.getContext('2d');
+      const g = x.createLinearGradient(right ? 0 : 512, 0, right ? 512 : 0, 0); g.addColorStop(0, '#d9cfbf'); g.addColorStop(.1, '#efe8dc'); g.addColorStop(1, '#f4efe6');
+      x.fillStyle = g; x.fillRect(0, 0, 512, 720); x.strokeStyle = '#3b342c'; x.fillStyle = '#3b342c'; x.lineWidth = 2;
+      if (right) {
+        x.strokeRect(70, 90, 372, 300); x.beginPath(); x.arc(256, 240, 92, 0, 7); x.stroke(); x.beginPath(); x.arc(256, 240, 40, 0, 7); x.stroke();
+        x.lineWidth = 1; x.beginPath(); x.moveTo(70, 430); x.lineTo(442, 430); x.moveTo(70, 420); x.lineTo(70, 440); x.moveTo(442, 420); x.lineTo(442, 440); x.stroke();
+        x.strokeRect(70, 470, 372, 120); x.strokeRect(300, 610, 142, 50);
+      } else {
+        x.font = '300 46px sans-serif'; x.fillText('Folio', 70, 170);
+        x.fillRect(70, 200, 40, 2); for (let i = 0; i < 6; i++) x.fillRect(70, 260 + i*34, 220 + (i*53 % 120), 6);
+      }
+      return tex(c);
+    };
+    [0, 1].forEach(r => {
+      const pg = new THREE.Mesh(new THREE.PlaneGeometry(138, 196), new THREE.MeshBasicMaterial({map: pageTex(r)}));
+      pg.rotation.x = -Math.PI/2; pg.rotation.y = (r ? -1 : 1)*.07; pg.position.set((r ? 1 : -1)*71, -EYE + 328, 0); pod.add(pg);
+    });
+  }
   if (HALLS > 2) {
     plinth(hallX(2), 360, 46);
     const mono = new THREE.Mesh(rough(new THREE.BoxGeometry(240, 820, 150, 6, 30, 6), .1), stoneMat); mono.position.set(hallX(2), -EYE + 46 + 410, 0); mono.rotation.y = .4; scene3.add(mono);
@@ -1706,7 +1790,7 @@ async function pgExit() {
 /* 02 · at the end of the walkway, one more scroll walks you back into the lift */
 const galHint = $('#galHint');
 let backBusy = false, galLast = 0, galTY = null;
-const galAtEnd = () => !BM.on && !backBusy && scrollY/innerHeight >= endU() - .03 && pOpenIdx < 0 && !pageOpen && !dlg.classList.contains('open');
+const galAtEnd = () => !BM.on && !backBusy && scrollY/innerHeight >= endU() - .03 && pOpenIdx < 0 && !pageOpen && !dlg.classList.contains('open') && !MB.open && MB.t < .02;
 async function museumToLift() {
   if (backBusy) return;
   backBusy = true; closePanel(true);
@@ -1720,12 +1804,147 @@ async function museumToLift() {
 }
 addEventListener('wheel', e => {
   const now = performance.now(), quiet = now - galLast > 300; galLast = now;
-  if (e.deltaY > 0 && quiet && galAtEnd()) museumToLift();
+  if (e.deltaY > 0 && quiet && galAtEnd()) MB.seen ? museumToLift() : mbShow();
 }, {passive: true});
 addEventListener('touchstart', e => { galTY = galAtEnd() ? e.touches[0].clientY : null; }, {passive: true});
-addEventListener('touchmove', e => { if (galTY != null && galTY - e.touches[0].clientY > 50) { galTY = null; museumToLift(); } }, {passive: true});
-addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key) && galAtEnd()) { e.preventDefault(); museumToLift(); } });
-setInterval(() => { galHint.classList.toggle('on', galAtEnd()); }, 200);
+addEventListener('touchmove', e => { if (galTY != null && galTY - e.touches[0].clientY > 50) { galTY = null; MB.seen ? museumToLift() : mbShow(); } }, {passive: true});
+addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key) && galAtEnd()) { e.preventDefault(); MB.seen ? museumToLift() : mbShow(); } });
+setInterval(() => {
+  const end = galAtEnd();
+  galHint.textContent = MB.seen ? 'Keep scrolling to head back to the lift' : 'Scroll to open the folio';
+  galHint.classList.toggle('on', end && MB.seen); mbOpenBtn.classList.toggle('on', end);
+}, 200);
+
+/* 02 · the folio. At the end of the walk you lean in over the podium; the book rises off it, square to you,
+   and its pages turn like paper: technical drawings and the other products, one spread at a time. */
+const MB = {open: false, t: 0, f: 0, ft: 0, side: 0, sideT: 0, seen: false};
+const mbEl = $('#mb'), mbBook = $('#mbBook'), mbOpenBtn = $('#mbOpen'), mbN = $('#mbN'), mbPrevB = $('#mbPrev'), mbNextB = $('#mbNext');
+const MB_W = 1240, MB_H = 800, MB_P = FOLIO.items.length, mbLT = [];
+(function mbBuild() {
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])), num = i => String(i).padStart(2, '0');
+  /* a plate that reads as a drawing sheet until the real one is added: grid, two views, centre lines, a dimension, a title block */
+  const draw = i => {
+    const w = 150 + (i*37)%70, h = 96 + (i*53)%60, r = 20 + (i*17)%26, sw = 36 + (i*11)%30, x0 = 34, cy = 140;
+    let grid = ''; for (let x = 0; x <= 400; x += 20) grid += `<line x1="${x}" y1="0" x2="${x}" y2="300"/>`; for (let y = 0; y <= 300; y += 20) grid += `<line x1="0" y1="${y}" x2="400" y2="${y}"/>`;
+    return `<svg viewBox="0 0 400 300" fill="none" stroke="#3b342c" stroke-width="1.1" aria-hidden="true"><g stroke-opacity=".07" stroke-width=".6">${grid}</g>
+      <rect x="${x0}" y="${cy - h/2}" width="${w}" height="${h}"/><circle cx="${x0 + w/2}" cy="${cy}" r="${r}"/><circle cx="${x0 + w/2}" cy="${cy}" r="${(r*.42).toFixed(1)}"/>
+      <rect x="${x0 + w + 36}" y="${cy - h/2}" width="${sw}" height="${h}"/><line x1="${x0 + w + 36}" y1="${cy - r}" x2="${x0 + w + 36 + sw}" y2="${cy - r}" stroke-dasharray="4 3"/><line x1="${x0 + w + 36}" y1="${cy + r}" x2="${x0 + w + 36 + sw}" y2="${cy + r}" stroke-dasharray="4 3"/>
+      <g stroke-width=".7" stroke-dasharray="10 3 2 3"><line x1="${x0 - 12}" y1="${cy}" x2="${x0 + w + 48 + sw}" y2="${cy}"/><line x1="${x0 + w/2}" y1="${cy - h/2 - 14}" x2="${x0 + w/2}" y2="${cy + h/2 + 14}"/></g>
+      <g stroke-width=".7"><line x1="${x0}" y1="${cy + h/2 + 6}" x2="${x0}" y2="${cy + h/2 + 34}"/><line x1="${x0 + w}" y1="${cy + h/2 + 6}" x2="${x0 + w}" y2="${cy + h/2 + 34}"/><line x1="${x0}" y1="${cy + h/2 + 28}" x2="${x0 + w}" y2="${cy + h/2 + 28}"/>
+      <path d="M${x0} ${cy + h/2 + 28}l7 -3v6zM${x0 + w} ${cy + h/2 + 28}l-7 -3v6z" fill="#3b342c"/></g>
+      <text x="${x0 + w/2}" y="${cy + h/2 + 23}" text-anchor="middle" fill="#3b342c" stroke="none" font-size="9" font-family="Inter Tight, Archivo, sans-serif">${w*2}</text>
+      <rect x="276" y="248" width="112" height="40" stroke-width=".8"/><line x1="276" y1="262" x2="388" y2="262" stroke-width=".6"/>
+      <text x="282" y="258" fill="#3b342c" stroke="none" font-size="7" letter-spacing=".6" font-family="Inter Tight, Archivo, sans-serif">FOLIO · PLATE ${num(i)}</text>
+      <text x="282" y="279" fill="#8b8075" stroke="none" font-size="7" letter-spacing=".6" font-family="Inter Tight, Archivo, sans-serif">SCALE 1:2 · MM</text></svg>`;
+  };
+  const textPage = (it, i) => `<div class="fo-in"><div class="fo-k"><span>${num(i)}</span><span>${esc(it.kind)}</span></div><h3>${esc(it.title)}</h3><i class="fo-rule"></i><div class="fo-m">${esc(it.meta)}</div><p>${esc(it.text)}</p></div>`;
+  const picPage = (it, i) => `<div class="fo-in fo-pic"><div class="fo-plate">${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.title)}">` : draw(i)}</div><div class="fo-cap"><span>Plate ${num(i)}</span><span>${it.img ? esc(it.title) : it.kind === 'Product' ? 'Photograph to come' : 'Drawing to come'}</span></div></div>`;
+  const cover = `<div class="fo-in"><div class="fo-k"><span>Object Archive</span><span>${num(MB_P)} entries</span></div><h2>${esc(FOLIO.title)}</h2><p class="fo-sub">${esc(FOLIO.sub)}</p><ol class="fo-toc">${FOLIO.items.map((it, i) => `<li><span>${num(i + 1)}</span>${esc(it.title)}<em>${esc(it.kind)}</em></li>`).join('')}</ol></div>`;
+  const L = [cover], Rr = [`<div class="fo-in fo-pic"><div class="fo-plate">${draw(0)}</div><div class="fo-cap"><span>Plate 00</span><span>Index</span></div></div>`];
+  for (let k = 1; k <= MB_P; k++) { L[k] = textPage(FOLIO.items[k - 1], k); Rr[k] = picPage(FOLIO.items[k - 1], k); }
+  let h = `<div class="bk-page bk-l">${L[0]}</div><div class="bk-page bk-r">${Rr[MB_P]}</div>`;
+  const Ns = 14, pw = MB_W/2, sw = pw/Ns;
+  for (let k = 0; k < MB_P; k++) {
+    let chain = '';
+    for (let i = Ns - 1; i >= 0; i--) chain = `<div class="bk-s" style="width:${sw}px"><div class="bk-f"><div class="bk-c bk-cf" style="width:${pw}px;left:${-i*sw}px">${Rr[k]}</div></div><div class="bk-f bk-fb"><div class="bk-c bk-cb" style="width:${pw}px;left:${-(pw - (i + 1)*sw)}px">${L[k + 1]}</div></div>${chain}</div>`;
+    h += `<div class="bk-leaf flat" data-k="${k}"><div class="bk-w"><div class="bk-f"><div class="bk-c bk-cf">${Rr[k]}</div></div><div class="bk-f bk-fb"><div class="bk-c bk-cb">${L[k + 1]}</div></div></div>${chain}</div>`;
+  }
+  h += `<div class="bk-cast l"></div><div class="bk-cast r"></div>`;
+  mbBook.querySelector('.bk-pages').innerHTML = h;
+})();
+const mbLeaves = [...mbBook.querySelectorAll('.bk-leaf')], mbCastL = mbBook.querySelector('.bk-cast.l'), mbCastR = mbBook.querySelector('.bk-cast.r');
+const mbPortrait = () => innerWidth < innerHeight*.9;
+function mbPages(f) {
+  let cl = 0, cr = 0, wl = 0, wr = 0;
+  mbLeaves.forEach((lf, k) => {
+    const t = clamp(f - k);
+    lf.style.zIndex = t > .5 ? k + 1 : 2*MB_P - k;
+    if (mbLT[k] !== t) {
+      const flat = t <= 0 || t >= 1;
+      lf.classList.toggle('flat', flat);
+      if (flat) lf.firstElementChild.style.transform = t >= 1 ? 'rotateY(-180deg)' : 'none'; else daLeaf(lf, t);
+      mbLT[k] = t;
+    }
+    if (t > 0 && t < 1) { const lift = Math.sin(Math.PI*t); if (t < .5) { cr = Math.max(cr, lift*(1 - t)*1.1); wr = Math.max(wr, (1 - t)*90); } else { cl = Math.max(cl, lift*t*1.1); wl = Math.max(wl, t*90); } }
+  });
+  mbCastR.style.opacity = cr.toFixed(3); mbCastR.style.setProperty('--w', wr.toFixed(1) + '%');
+  mbCastL.style.opacity = cl.toFixed(3); mbCastL.style.setProperty('--w', wl.toFixed(1) + '%');
+}
+function mbUI() {
+  const n = MB.ft, port = mbPortrait();
+  mbN.textContent = n === 0 ? 'Index' : String(Math.max(1, n)).padStart(2, '0') + ' / ' + String(MB_P).padStart(2, '0');
+  mbPrevB.disabled = false; mbNextB.setAttribute('aria-label', n >= MB_P && (!port || MB.side === 1) ? 'Close the folio' : 'Next page');
+}
+function mbShow() {
+  if (MB.open) return;
+  MB.open = true; MB.ft = MB.f = 0; MB.side = MB.sideT = 0; mbLT.length = 0;
+  closePanel(true); MB.y = scrollY;
+  mbEl.setAttribute('aria-hidden', 'false'); mbUI(); play('page');
+  setTimeout(() => { if (MB.open) mbNextB.focus({preventScroll: true}); }, 900);
+}
+function mbHide(done) {
+  if (!MB.open) return;
+  MB.open = false; if (done) MB.seen = true;
+  mbEl.setAttribute('aria-hidden', 'true');
+  setTimeout(() => mbOpenBtn.focus({preventScroll: true}), 50);
+}
+function mbStep(d) {
+  if (!MB.open || MB.t < .6) return;
+  const port = mbPortrait();
+  if (d > 0) {
+    if (port && MB.side === 0) MB.side = 1;
+    else if (MB.ft < MB_P) { MB.ft++; MB.side = 0; play('page'); }
+    else return mbHide(true);
+  } else {
+    if (port && MB.side === 1) MB.side = 0;
+    else if (MB.ft > 0) { MB.ft--; MB.side = port ? 1 : 0; play('page'); }
+    else return mbHide(false);
+  }
+  mbUI();
+}
+mbOpenBtn.addEventListener('click', mbShow);
+$('#mbBack').addEventListener('click', () => mbHide(false));
+mbPrevB.addEventListener('click', () => mbStep(-1));
+mbNextB.addEventListener('click', () => mbStep(1));
+let mbWheelT = 0, mbTY = null, mbTX = null;
+/* while the folio is open the page itself stays put: wheel and swipes turn pages instead */
+addEventListener('wheel', e => { if (MB.open) e.preventDefault(); }, {passive: false});
+addEventListener('touchmove', e => { if (MB.open) e.preventDefault(); }, {passive: false});
+addEventListener('wheel', e => {
+  if (!MB.open) return;
+  const now = performance.now(); if (Math.abs(e.deltaY) < 4 || now - mbWheelT < 450) { if (Math.abs(e.deltaY) >= 4) mbWheelT = now; return; }
+  mbWheelT = now; mbStep(e.deltaY > 0 ? 1 : -1);
+}, {passive: true});
+addEventListener('keydown', e => {
+  if (!MB.open) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); mbStep(1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); mbStep(-1); }
+  else if (e.key === 'Escape') mbHide(false);
+});
+mbEl.addEventListener('touchstart', e => { mbTX = e.touches[0].clientX; mbTY = e.touches[0].clientY; }, {passive: true});
+mbEl.addEventListener('touchend', e => {
+  if (mbTX == null) return; const dx = e.changedTouches[0].clientX - mbTX, dy = e.changedTouches[0].clientY - mbTY; mbTX = mbTY = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 40) mbStep((Math.abs(dx) > Math.abs(dy) ? -dx : -dy) > 0 ? 1 : -1);
+}, {passive: true});
+(function mbLoop() {
+  const tgt = MB.open ? 1 : 0;
+  if (tgt || MB.t > 0) {
+    MB.t += (tgt - MB.t)*.055; if (Math.abs(tgt - MB.t) < .002) MB.t = tgt;
+    MB.f += (MB.ft - MB.f)*.085; if (Math.abs(MB.ft - MB.f) < .001) MB.f = MB.ft;
+    MB.sideT += (MB.side - MB.sideT)*.1; if (Math.abs(MB.side - MB.sideT) < .001) MB.sideT = MB.side;
+    const vw = innerWidth, vh = innerHeight, port = mbPortrait();
+    const o = ss(seg(MB.t, .3, .9)), e2 = ss(seg(MB.t, .45, 1));
+    mbEl.classList.toggle('on', MB.t > .01); document.body.classList.toggle('folio-open', MB.t > .01); mbEl.style.setProperty('--o', o.toFixed(3));
+    const k = port ? Math.min(vw*.94/(MB_W/2), (vh - 140)/MB_H) : Math.min(vw*.88/MB_W, (vh - 150)/MB_H);
+    const k2 = k*(.9 + .1*e2);
+    const cx = port ? MB_W/4 + MB.sideT*MB_W/2 : MB_W/2;
+    const x = vw/2 - cx*k2, y = (vh - MB_H*k2)/2 - 6 + (1 - e2)*60;
+    mbBook.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k2.toFixed(4)})`;
+    mbBook.style.opacity = e2.toFixed(3);
+    mbPages(MB.f);
+  } else if (mbEl.classList.contains('on')) { mbEl.classList.remove('on'); document.body.classList.remove('folio-open'); }
+  requestAnimationFrame(mbLoop);
+})();
 /* ======= 03 · Development Archive: the open book on the studio floor =======
    Doors open onto the studio. Scroll and you move in on the book lying open on the floor; it lifts up
    to face you, and each further scroll turns a page to the next project. Scroll up turns back, and
@@ -2121,13 +2340,13 @@ function frame(t) {
     if (nowIn !== inGallery) { inGallery = nowIn; for (const e of [pill, map, mnav, brand, hero]) e.classList.toggle('on', nowIn); if (!nowIn) closePanel(true); }
     const atStart = idx < .35;
     hero.classList.toggle('show', inGallery && atStart && pOpenIdx < 0 && !pageOpen);
-    pill.classList.toggle('hide', atStart);
+    pill.classList.toggle('hide', atStart || idx > KEYS.length - 1.6 || MB.t > .01);
 
     if (renderer && curve) {
       if (vw !== rw || vh !== rh) { rw = vw; rh = vh; renderer.setSize(vw, vh, false); }
       /* position on the walkway */
       curve.getPoint(Math.min(1, idx/(KEYS.length-1)), PV);
-      let yaw = angLerp(kA.yaw, kB.yaw, kf);
+      let yaw = angLerp(kA.yaw, kB.yaw, kf), pitch = (kA.pitch || 0) + ((kB.pitch || 0) - (kA.pitch || 0))*kf;
       /* coming out of the lift: start a step behind the intro view */
       const ee = ss(enter), K0 = KEYS[0];
       if (U < S) { PV.set(hallX(0) - R + 80 + (K0.x - (hallX(0) - R + 80))*ee, 0, K0.z*ee); yaw = angLerp(-Math.PI/2, K0.yaw, ee); }
@@ -2139,6 +2358,9 @@ function frame(t) {
         LP.set(w.x - Math.sin(w.th)*dC, 0, w.z - Math.cos(w.th)*dC);
         PV.lerp(LP, pe); yaw = angLerp(yaw, w.yaw, pe);
       }
+      /* opening the folio: lean in over the podium until you look straight down onto the open book */
+      const fe = ss(clamp(MB.t)); let camY = 0;
+      if (fe > 0) { LP.set(POD.x, 0, POD.z + 120); PV.lerp(LP, fe); yaw = angLerp(yaw, 0, fe); pitch += (-1.08 - pitch)*fe; camY = -70*fe; }
       const dist = lastPos ? Math.hypot(PV.x - lastPos.x, PV.z - lastPos.z) : 0;
       lastPos = lastPos || new THREE.Vector3(); lastPos.copy(PV);
       const walk = dist/230;
@@ -2157,7 +2379,7 @@ function frame(t) {
       cam.fov = 2*Math.atan(vh/(P*s)) * 180/Math.PI;
       cam.aspect = vw/vh;
       cam.setViewOffset(2*vw, 2*vh, vw - ox, vh - oy, vw, vh);
-      const heroLift = clamp(1 - idx*1.5) * into; cam.position.set(PV.x, bob + 90*heroLift, PV.z); cam.rotation.set((-.03 - .05*heroLift)*(1 - pe), yaw, 0);
+      const heroLift = clamp(1 - idx*1.5) * into; cam.position.set(PV.x, bob + 90*heroLift + camY, PV.z); cam.rotation.set((-.03 - .05*heroLift)*(1 - pe) + pitch, yaw, 0);
       if (dust && !reduce) dust.position.y = Math.sin(t*.0002)*20;
       renderer.render(scene3, cam);
       /* map: where you are and which way you face */
