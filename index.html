@@ -7,14 +7,22 @@
 <meta name="claude:search" content="An interactive design portfolio set inside a warm, copper-lit elevator. Visitors hover the resume in its wall holder, click it to lift it out and open it, scroll to ride the lift down as passing lights flicker, hear the doors chime open onto a round white exhibition room, and walk a glossy-floored walkway through three sunlit sandstone halls under gridded skylights, open any framed work to fly up close and read its brief, idea and result in a side panel, browse the collection, about and contact panels, and use the call, mail and LinkedIn buttons. It feels like a sticker-covered retro lift lobby, a playful personal website.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js">
+<link rel="preload" as="image" href="elevator-p.jpg" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preload" as="image" href="elevator-p-top.jpg" media="(max-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="elevator-p-bot.jpg" media="(max-aspect-ratio: 9/10)">
+<link rel="preload" as="image" href="elevator-v7.jpg" media="(min-aspect-ratio: 9/10)" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Archivo+Black&family=DotGothic16&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful, tactile, confident — a designer's lift you can touch.
    IDEA: the portfolio is an elevator cabin; every object in it works.
    PICTURE: the photographed cabin fills the screen; hotspots sit on its real objects.
    COLOUR and TYPE: copper dark #120905, paper #f1e4cf, signal orange #ff7a2a; Archivo Black + Archivo, DotGothic16 for the LED.
-   LAYOUT: full-bleed stage (cover), pans sideways on portrait screens; resume opens as a centred sheet. */
-:root{color-scheme:dark;--bg:#120905;--paper:#f1e4cf;--ink:#1f140d;--hot:#ff7a2a;--k:1}
+   LAYOUT: full-bleed stage (cover) on landscape screens; an upright photo of the same lift, shown whole, on phones; resume opens as a centred sheet. */
+:root{--pw:clamp(380px,44vw,500px);color-scheme:dark;--bg:#120905;--paper:#f1e4cf;--ink:#1f140d;--hot:#ff7a2a;--k:1}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
@@ -22,6 +30,44 @@ button{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<!-- loader: a lit floor counter that climbs as the lift photo, fonts and the museum get ready, then fades away -->
+<style>
+.ld{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#120905;transition:opacity .7s ease,visibility 0s .7s}
+.ld.done{opacity:0;visibility:hidden}
+.ld-in{display:flex;flex-direction:column;align-items:center;gap:18px}
+.ld-led{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#2c1004,#140601 85%);box-shadow:inset 0 0 0 1px rgba(255,122,42,.18);font:34px/1 'DotGothic16',ui-monospace,monospace;color:#ffa449;text-shadow:0 0 8px #ff7a2a,0 0 18px rgba(255,90,10,.7);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.ld-led i{font-style:normal;font-size:.7em;animation:ldA 1.1s ease-in-out infinite}
+@keyframes ldA{0%,100%{opacity:.35;transform:translateY(-2px)}50%{opacity:1;transform:translateY(2px)}}
+.ld-bar{width:132px;height:2px;border-radius:2px;background:rgba(255,122,42,.16);overflow:hidden}
+.ld-bar b{display:block;height:100%;width:100%;background:#ff7a2a;box-shadow:0 0 10px #ff7a2a;transform-origin:0 50%;transform:scaleX(0)}
+.ld-t{font:600 11px/1 Archivo,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(232,207,174,.72)}
+</style>
+<div class="ld" id="ld" role="status" aria-label="Loading">
+  <div class="ld-in"><div class="ld-led"><span id="ldN">00</span><i aria-hidden="true">↓</i></div><div class="ld-bar"><b id="ldB"></b></div><div class="ld-t">Between Floors</div></div>
+</div>
+<script>
+(function () {
+  var tall = innerWidth/innerHeight < .9;
+  var imgs = tall ? ['elevator-p.jpg', 'elevator-p-top.jpg', 'elevator-p-bot.jpg'] : ['elevator-v7.jpg'];
+  var total = imgs.length + 2, got = 0, shown = 0, app = false, done = false, el = document.getElementById('ld'), n = document.getElementById('ldN'), bar = document.getElementById('ldB');
+  function tick() { got++; }
+  imgs.forEach(function (s) { var i = new Image(); i.onload = i.onerror = function () { (i.decode ? i.decode() : Promise.resolve()).catch(function () {}).then(tick); }; i.src = s; });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(tick);
+  window.__appReady = function () { if (!app) { app = true; tick(); } };
+  var t0 = performance.now();
+  (function step() {
+    var goal = got/total*100, waited = performance.now() - t0;
+    if (goal < 100) goal = Math.min(goal, 96) + Math.min(6, waited/900);   /* creep gently while waiting */
+    if (waited > 9000) goal = 100;                                       /* never hold a visitor longer than this */
+    shown += (Math.min(100, goal) - shown)*.12;
+    if (goal >= 100 && shown > 99.4) shown = 100;
+    n.textContent = shown >= 100 ? '99' : String(Math.max(0, Math.min(99, Math.round(shown)))).padStart(2, '0');
+    bar.style.transform = 'scaleX(' + (shown/100).toFixed(3) + ')';
+    if (shown >= 100) { if (!done) { done = true; setTimeout(function () { el.classList.add('done'); el.setAttribute('aria-busy', 'false'); setTimeout(function () { el.remove(); }, 900); }, 220); } return; }
+    requestAnimationFrame(step);
+  })();
+})();
+</script>
 
 <style>
 .view{position:fixed;inset:0;overflow:hidden}
@@ -31,6 +77,20 @@ button{font:inherit;color:inherit}
 .stage>.bg{position:absolute;inset:0;background:url(elevator-v7.jpg) center/100% 100% no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1670 941' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H1670V941H0Z M503 106H1158V941H503Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1670 941' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H1670V941H0Z M503 106H1158V941H503Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .view{z-index:2}
 .stage.dim{filter:brightness(.35) blur(3px) saturate(.8)}
+/* phones and upright tablets: the upright photo of the lift, shown whole across the width; its ceiling and floor run on to the screen edges */
+body.tall .stage>.bg{background-image:url(elevator-p.jpg);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 941 1672' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H941V1672H0Z M222 368H694V1463H222Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 941 1672' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H941V1672H0Z M222 368H694V1463H222Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+body.tall .card .face,body.tall .stk .face,body.tall .door,body.tall .carry .face{background-image:url(elevator-p.jpg)}
+.ext{position:absolute;display:none;background:center/100% 100% no-repeat;pointer-events:none}
+body.tall .ext{display:block}
+.ext.t{background-image:url(elevator-p-top.jpg)}.ext.b{background-image:url(elevator-p-bot.jpg)}
+/* phones: no floor dock; the lift's own panel, resume card and sticker do the work, and their labels show without a hover */
+.dock{display:none!important}
+body.dock-on .shint,body.tall .shint{bottom:calc(28px + env(safe-area-inset-bottom))!important}
+body.tall .card .tag,body.tall .stk .tag{display:none}
+/* the upright photo's display glass is angled: the lit number fills exactly that glass and leans with it */
+body.tall .led{transform:none;border-radius:0;font-size:calc(var(--k)*46px);padding-top:calc(var(--k)*8px);clip-path:polygon(1.5% 27%,98% 1.5%,99% 82%,1.5% 98.5%);background:radial-gradient(ellipse at 50% 50%,#2c1004,#120501 85%)}
+body.tall .led b,body.tall .led i{display:inline-block;transform:skewY(-12.5deg)}
+
 .stage.moving{animation:sway .52s ease-in-out infinite}
 @keyframes sway{0%,100%{translate:0 0}50%{translate:0 calc(var(--k)*2px)}}
 #track{height:540vh}
@@ -53,7 +113,7 @@ button{font:inherit;color:inherit}
 .pg-back{position:absolute;top:16px;left:18px;font:600 14px/1 Archivo,sans-serif;color:#f3ece1;background:rgba(20,18,16,.6);border:1px solid rgba(243,236,225,.35);border-radius:99px;padding:11px 16px;cursor:pointer;opacity:0;transition:opacity .4s}
 .pg.on .pg-back{opacity:1}
 .pg-back:hover{background:#ff7a2a;border-color:#ff7a2a;color:#1f140d}
-.pg-hint{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:6;font:700 15px/1 Archivo,sans-serif;color:#f3ece1;background:rgba(20,10,4,.55);padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
+.pg-hint{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:6;font:700 15px/1 Archivo,sans-serif;color:#f3ece1;background:rgba(20,10,4,.55);padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
 .pg-hint.on{opacity:1}
 .fscene.roomda{background:#c9c3ba;overflow:hidden}
 .fscene.roomda::before{display:block!important;content:'';position:absolute;inset:-12%;height:auto;transform:none;background:url(da-vidq/f000.webp) 50% 50%/cover;filter:blur(28px) brightness(.92) saturate(1.05)}
@@ -133,6 +193,9 @@ button{font:inherit;color:inherit}
 .mb::before{content:'';position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 50%,rgba(34,25,16,.42),rgba(20,14,9,.8));opacity:var(--o)}
 body.folio-open .brand,body.folio-open .mnav,body.folio-open .map,body.folio-open .pill,body.folio-open .hit{opacity:0!important;pointer-events:none!important}
 .mb-book{position:absolute;left:0;top:0;width:1240px;height:800px;transform-origin:0 0;--u:1;opacity:0;box-shadow:0 50px 90px -30px rgba(20,12,6,.6)}
+.mb-flat{display:none;position:absolute;left:0;top:0;width:620px;height:800px;transform-origin:0 0;opacity:0;perspective:1800px;--u:1}
+.mb.flat .mb-flat{display:block}.mb.flat .mb-book{display:none}
+.fl-pg{position:absolute;inset:0;overflow:hidden;color:#2a2622;font-family:'Inter Tight',Archivo,sans-serif;border-radius:2px;box-shadow:0 34px 60px -26px rgba(20,12,6,.6);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .mb .pg-back{opacity:var(--o)}
 .mb-ui{position:absolute;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:5px;border-radius:99px;background:rgba(28,22,17,.66);color:#f3ece1;font:600 13px/1 Archivo,sans-serif;letter-spacing:.06em;opacity:var(--o)}
 .mb-ui span{min-width:92px;text-align:center}
@@ -284,6 +347,9 @@ body.modal .gal{filter:brightness(.4) blur(3px)}
 .brand{position:fixed;top:20px;left:22px;z-index:8;font:500 19px/1 'Inter Tight',Archivo,sans-serif;color:#231d17;letter-spacing:-.01em;text-shadow:0 0 18px #fff8}
 .mnav{position:fixed;top:14px;right:70px;z-index:22;display:flex;gap:2px;padding:4px;border-radius:4px;background:rgba(243,236,225,.95);box-shadow:0 6px 20px rgba(60,40,20,.12);max-width:calc(100vw - 84px);overflow-x:auto;scrollbar-width:none}
 .mnav button{border:0;background:none;color:#231d17;font:500 14px/1 'Inter Tight',Archivo,sans-serif;padding:0 11px;min-height:36px;cursor:pointer;white-space:nowrap;position:relative}
+@media (pointer:coarse){.mnav button{min-height:44px}.mrow button{min-height:44px}}
+body.pan-open .mnav{right:calc(var(--pw) + 70px);max-width:calc(100vw - var(--pw) - 90px)}
+@media(max-width:760px){body.pan-open .mnav{opacity:0;pointer-events:none}}
 .mnav button::after{content:'';position:absolute;left:11px;right:11px;bottom:5px;height:1.5px;background:#231d17;transform:scaleX(0);transition:transform .3s}
 .mnav button.on::after,.mnav button:hover::after{transform:scaleX(1)}
 .map{position:fixed;top:62px;right:70px;z-index:8;width:232px;padding:8px 10px 4px;border-radius:4px;background:rgba(243,236,225,.95);color:#231d17;box-shadow:0 6px 20px rgba(60,40,20,.12)}
@@ -307,9 +373,9 @@ body.modal .gal{filter:brightness(.4) blur(3px)}
 .hero button{min-height:46px;padding:0 20px;border:0;border-radius:3px;background:#1c1915;color:#f3ece1;font:500 15px/1 'Inter Tight',Archivo,sans-serif;cursor:pointer}
 .hero button:hover{background:#c8682c}
 body.pan-open .map,body.pan-open .hero{opacity:0;pointer-events:none}
-.panel{position:fixed;top:0;right:0;bottom:0;width:min(500px,44vw);z-index:20;background:#f3ece1;color:#231d17;overflow:auto;overscroll-behavior:contain;transform:translateX(102%);visibility:hidden;transition:transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .8s;font-family:'Inter Tight',Archivo,sans-serif}
+.panel{position:fixed;top:0;right:0;bottom:0;width:var(--pw);z-index:20;background:#f3ece1;color:#231d17;overflow:auto;overscroll-behavior:contain;transform:translateX(102%);visibility:hidden;transition:transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .8s;font-family:'Inter Tight',Archivo,sans-serif}
 .panel.open{transform:none;visibility:visible;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.px{position:fixed;top:18px;right:calc(min(500px,44vw) + 14px);width:44px;height:44px;border-radius:50%;border:0;background:#1c1915;color:#f3ece1;font:22px/1 Archivo,sans-serif;cursor:pointer;z-index:21;opacity:0;pointer-events:none;transition:opacity .4s}
+.px{position:fixed;top:18px;right:calc(var(--pw) + 14px);width:44px;height:44px;border-radius:50%;border:0;background:#1c1915;color:#f3ece1;font:22px/1 Archivo,sans-serif;cursor:pointer;z-index:21;opacity:0;pointer-events:none;transition:opacity .4s}
 body.pan-open .px{opacity:1;pointer-events:auto}
 .px:hover{background:#c8682c}
 .pin{padding:70px clamp(22px,3.2vw,44px) 44px}
@@ -330,7 +396,7 @@ body.pan-open .px{opacity:1;pointer-events:auto}
 .pnav button{border:0;background:none;color:#231d17;font:500 14px/1 'Inter Tight',Archivo,sans-serif;min-height:44px;cursor:pointer}
 .pnav button:hover{color:#c8682c}
 .panel .smp{margin-top:14px;font-size:12.5px;color:#8a7e70}
-.panel .smp:empty{display:none}
+.panel .smp{display:none}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
 .citem{display:block;text-align:left;border:0;background:none;padding:0;color:#231d17;cursor:pointer;font-family:inherit}
 .citem img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#ece3d5;margin-bottom:8px;transition:transform .3s}
@@ -394,7 +460,7 @@ body.dock-on .hint{bottom:calc(178px + env(safe-area-inset-bottom))}
 @media(max-height:560px){.shint span{display:none}body.dock-on .shint{bottom:calc(84px + env(safe-area-inset-bottom))}.shint{font-size:13px}}
 /* the lift's own floor panel and contact buttons stay, but the dock does the work on small screens */
 /* sheets become full-screen on phones; the sound button steps aside while a sheet is open */
-body:has(.dlg.open) .snd{opacity:0;pointer-events:none}
+body:has(.dlg.open) .snd,body.pan-open .snd{opacity:0;pointer-events:none}
 @media(max-width:640px){
   .dlg{padding:0}
   .sheet{width:100%;max-height:100svh;height:100svh;border-radius:0}
@@ -433,6 +499,7 @@ body:has(.dlg.open) .snd{opacity:0;pointer-events:none}
 
 <div class="view" id="view">
   <div class="stage" id="stage" aria-label="Between Floors — an elevator portfolio">
+    <div class="ext t" id="extT" aria-hidden="true"></div><div class="ext b" id="extB" aria-hidden="true"></div>
     <div class="bg"></div>
     <button class="hs card" id="card" aria-label="Take the resume and open it"><span class="face"></span><span class="tag">Take one ↗</span></button>
     <button class="hs stk" id="stk" aria-label="About me — read more about Nikhil"><span class="face"></span><span class="tag">About me ↗</span></button>
@@ -464,6 +531,7 @@ body:has(.dlg.open) .snd{opacity:0;pointer-events:none}
 .sheet{position:relative;width:min(820px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px #0002;background-image:radial-gradient(#0000000b 1px,transparent 1.2px);background-size:5px 5px;overscroll-behavior:contain}
 .sheet .x{position:sticky;top:12px;float:right;margin:12px 12px -56px 0;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:24px/1 Archivo,sans-serif;cursor:pointer;z-index:2}
 .sheet .x:hover{background:var(--ink);color:var(--paper)}
+@media(max-width:640px){.dlg{padding:0}.sheet{width:100%;height:100svh;max-height:100svh;border-radius:0}}
 .rhead{padding:clamp(28px,5vw,48px) clamp(22px,5vw,52px) 22px;border-bottom:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
 .rhead h2{margin:0;font:clamp(44px,8vw,76px)/.9 'Archivo Black',sans-serif;letter-spacing:-.02em}
 .rhead .nm{font:700 clamp(20px,3vw,26px)/1.1 Archivo,sans-serif;margin-top:10px}
@@ -513,9 +581,10 @@ body:has(.dlg.open) .snd{opacity:0;pointer-events:none}
     <div class="abody">
       <div>
         <section><h3>Hello</h3>
-          <p class="big">I'm Nikhil, a multidisciplinary designer with a background in Product Design and a growing focus on digital experiences.</p>
-          <p>I enjoy working at the intersection of design, technology, and strategy, turning complex problems into thoughtful, intuitive products.</p>
-          <p>From physical products to digital platforms, I approach design with curiosity, experimentation, and a strong focus on the details that make experiences meaningful.</p>
+          <p class="big">I'm a Product Designer with a strong interest in industrial design, furniture, and the development of physical products.</p>
+          <p>My approach to design revolves around understanding how things work, exploring materials, and finding the right balance between form, function, and aesthetics.</p>
+          <p>I enjoy taking ideas from early concepts and sketches through 3D modelling, prototyping, and detailed product development, with a keen interest in craftsmanship, manufacturing processes, and the small details that make a product meaningful.</p>
+          <p>I'm driven by curiosity, experimentation, and the opportunity to create objects that are both purposeful and visually distinctive.</p>
         </section>
       </div>
       <aside class="side">
@@ -742,7 +811,24 @@ const CONFIG = {
 
 /* ====================================== */
 
-const IW = 1670, IH = 941;
+/* two photographs of the same lift: a wide one for landscape screens, an upright one for phones and upright tablets. Every hotspot has its place in each. */
+const GEOS = {
+  wide: {IW: 1670, IH: 941, img: 'elevator-v7.jpg', origin: '49.7% 59%',
+    C: {x: 181, y: 366, w: 183, h: 226}, poly: [[184,371],[359,415],[361,579],[184,588]],
+    SK: {x: 874, y: 370, w: 242, h: 268}, skPoly: [[905,385],[940,376],[985,382],[1040,388],[1075,420],[1090,470],[1072,520],[1108,520],[1112,585],[1015,598],[1000,612],[882,634],[902,590],[886,540],[878,480],[884,420]],
+    led: [1261, 153, 102, 42], D: {x: 503, y: 106, w: 655, h: 835, seam: 835},
+    win: [1528, 8, 150, 730], ceil: [430, 0, 800, 130], spill: [330, 560, 1010, 381],
+    contacts: {phone: [1249, 687], email: [1305, 690], linkedin: [1364, 694]}, cr: 23,
+    floors: {4: 395, 3: 452, 2: 509, 1: 572.5}, fx: 1224, fw: 186, fh: 52, rx: 1246, rr: 17.5},
+  tall: {IW: 941, IH: 1672, img: 'elevator-p.jpg', origin: '49.6% 54.7%',
+    C: {x: 30, y: 662, w: 134, h: 250}, poly: [[50,668],[157,700],[160,896],[50,910]],
+    SK: {x: 470, y: 635, w: 225, h: 255}, skPoly: [[490,690],[530,650],[590,640],[640,660],[665,700],[668,760],[690,790],[688,830],[620,850],[560,880],[482,885],[500,840],[475,780],[478,730]],
+    led: [723, 379, 130, 132], D: {x: 222, y: 368, w: 472, h: 1095, seam: 467},
+    win: [880, 300, 61, 780], ceil: [150, 115, 640, 195], spill: [60, 1300, 820, 372],
+    contacts: {phone: [741, 978], email: [788, 979], linkedin: [836, 979]}, cr: 20,
+    floors: {4: 633, 3: 708, 2: 782, 1: 855}, fx: 720, fw: 142, fh: 66, rx: 740, rr: 17, ext: 420}
+};
+let G = GEOS.wide, IW = G.IW, IH = G.IH;
 const $ = s => document.querySelector(s);
 const view = $('#view'), stage = $('#stage'), card = $('#card'), dlg = $('#dlg'), sheet = $('#sheet'), toastEl = $('#toast');
 /* the ride is the content, so motion always plays, even when the device asks for reduced motion */
@@ -750,41 +836,27 @@ const reduce = false;
 const pct = (el, x, y, w, h) => Object.assign(el.style, {left: x/IW*100+'%', top: y/IH*100+'%', width: w/IW*100+'%', height: h/IH*100+'%'});
 
 /* resume card: a clipped piece of the photo itself */
-const C = {x: 181, y: 366, w: 183, h: 226};
-const poly = [[184,371],[359,415],[361,579],[184,588]];
-pct(card, C.x, C.y, C.w, C.h);
-const faceStyle = f => Object.assign(f.style, {
+const faceStyle = f => { const C = G.C; Object.assign(f.style, {
   backgroundSize: (IW/C.w*100)+'% auto',
   backgroundPosition: (C.x/(IW-C.w)*100)+'% '+(C.y/(IH-C.h)*100)+'%',
-  clipPath: 'polygon('+poly.map(([x,y]) => ((x-C.x)/C.w*100)+'% '+((y-C.y)/C.h*100)+'%').join(',')+')'
-});
-faceStyle(card.querySelector('.face'));
+  clipPath: 'polygon('+G.poly.map(([x,y]) => ((x-C.x)/C.w*100)+'% '+((y-C.y)/C.h*100)+'%').join(',')+')'
+}); };
 /* my sticker on the right-hand door */
 const stk = $('#stk'), adlg = $('#adlg'), asheet = $('#asheet');
-const SK = {x: 874, y: 370, w: 242, h: 268};
-const skPoly = [[905,385],[940,376],[985,382],[1040,388],[1075,420],[1090,470],[1072,520],[1108,520],[1112,585],[1015,598],[1000,612],[882,634],[902,590],[886,540],[878,480],[884,420]];
-pct(stk, SK.x, SK.y, SK.w, SK.h);
-const skFace = f => Object.assign(f.style, {
+const skFace = f => { const SK = G.SK; Object.assign(f.style, {
   backgroundSize: (IW/SK.w*100)+'% auto',
   backgroundPosition: (SK.x/(IW-SK.w)*100)+'% '+(SK.y/(IH-SK.h)*100)+'%',
-  clipPath: 'polygon('+skPoly.map(([x,y]) => ((x-SK.x)/SK.w*100)+'% '+((y-SK.y)/SK.h*100)+'%').join(',')+')'
-});
-skFace(stk.querySelector('.face'));
-pct($('#led'), 1261, 153, 102, 42);
+  clipPath: 'polygon('+G.skPoly.map(([x,y]) => ((x-SK.x)/SK.w*100)+'% '+((y-SK.y)/SK.h*100)+'%').join(',')+')'
+}); };
 const bgCut = (el, x, y, w, h) => Object.assign(el.style, {backgroundSize: (IW/w*100)+'% auto', backgroundPosition: (x/(IW-w)*100)+'% '+(y/(IH-h)*100)+'%'});
-const D = {x: 503, y: 106, w: 655, h: IH-106, seam: 835};
 const doorway = $('#doorway'), doorL = $('#doorL'), doorR = $('#doorR');
-pct(doorway, D.x, D.y, D.w, D.h);
-doorL.style.width = ((D.seam-D.x)/D.w*100)+'%'; doorR.style.width = ((D.x+D.w-D.seam)/D.w*100)+'%';
-bgCut(doorL, D.x, D.y, D.seam-D.x, D.h); bgCut(doorR, D.seam, D.y, D.x+D.w-D.seam, D.h);
 const win = $('#win'), sweep = $('#sweep'), ceil = $('#ceil'), spill = $('#spill'), flick = $('#flick');
-pct(win, 1528, 8, 150, 730); pct(ceil, 430, 0, 800, 130); pct(spill, 330, 560, 1010, 381);
 
 /* contact buttons */
 const contacts = [
-  {k:'phone', x:1249, y:687, label:'Call', href:'tel:'+CONFIG.phone.replace(/\s/g,''), show:CONFIG.phone},
-  {k:'email', x:1305, y:690, label:'Mail', href:'mailto:'+CONFIG.email, show:CONFIG.email},
-  {k:'linkedin', x:1364, y:694, label:'LinkedIn', href:CONFIG.linkedin, show:CONFIG.linkedin.replace(/^https?:\/\/(www\.)?/,'')}
+  {k:'phone', label:'Call', href:'tel:'+CONFIG.phone.replace(/\s/g,''), show:CONFIG.phone},
+  {k:'email', label:'Mail', href:'mailto:'+CONFIG.email, show:CONFIG.email},
+  {k:'linkedin', label:'LinkedIn', href:CONFIG.linkedin, show:CONFIG.linkedin.replace(/^https?:\/\/(www\.)?/,'')}
 ];
 for (const c of contacts) {
   const a = document.createElement('a');
@@ -792,7 +864,7 @@ for (const c of contacts) {
   if (c.k === 'linkedin') { a.target = '_blank'; a.rel = 'noopener'; }
   const tip = document.createElement('span'); tip.className = 'tip';
   const b = document.createElement('b'); b.textContent = c.label; tip.append(b, document.createTextNode(c.show));
-  a.append(tip); pct(a, c.x-23, c.y-23, 46, 46); stage.append(a);
+  a.append(tip); c.el = a; stage.append(a);
   if (c.k !== 'linkedin') a.addEventListener('click', () => toast(c.label === 'Call' ? 'Calling' : 'Writing to', c.show));
 }
 document.querySelectorAll('[data-c]').forEach(a => {
@@ -808,19 +880,35 @@ document.querySelectorAll('.dk-menu [data-c]').forEach(a => {
 });
 
 /* floor buttons */
-const rings = {};
-const floors = [[4,'The Workshop','Process',395],[3,'The Playground','Experiments',452],[2,'Object Archive','Museum',509],[1,'Lobby','About / Resume',572.5]];
+const rings = {}, floorBtns = {};
+const floors = [[4,'The Workshop','Process'],[3,'The Playground','Experiments'],[2,'Object Archive','Museum'],[1,'Lobby','About / Resume']];
 let moving = false;
-for (const [n, name, sub, y] of floors) {
+for (const [n, name, sub] of floors) {
   const b = document.createElement('button');
   b.className = 'hs floor'; b.setAttribute('aria-label', 'Floor '+n+': '+name+', '+sub);
-  pct(b, 1224, y-26, 186, 52);
-  const ring = document.createElement('span'); ring.className = 'ring'; pct(ring, 1246-17.5, y-17.5, 35, 35); rings[n] = ring;
+  const ring = document.createElement('span'); ring.className = 'ring'; rings[n] = ring; floorBtns[n] = b;
   b.addEventListener('mouseenter', () => ring.classList.add('on'));
   b.addEventListener('mouseleave', () => { if (!moving) ring.classList.remove('on'); });
   b.addEventListener('click', () => ride(n, name, sub, ring));
   stage.append(b, ring);
 }
+
+/* put every hotspot on the photograph in use */
+function place() {
+  const C = G.C, SK = G.SK, D = G.D;
+  pct(card, C.x, C.y, C.w, C.h); faceStyle(card.querySelector('.face'));
+  pct(stk, SK.x, SK.y, SK.w, SK.h); skFace(stk.querySelector('.face'));
+  pct($('#led'), ...G.led);
+  pct(doorway, D.x, D.y, D.w, D.h);
+  doorL.style.width = ((D.seam-D.x)/D.w*100)+'%'; doorR.style.width = ((D.x+D.w-D.seam)/D.w*100)+'%';
+  bgCut(doorL, D.x, D.y, D.seam-D.x, D.h); bgCut(doorR, D.seam, D.y, D.x+D.w-D.seam, D.h);
+  pct(win, ...G.win); pct(ceil, ...G.ceil); pct(spill, ...G.spill);
+  for (const c of contacts) { const [x, y] = G.contacts[c.k]; pct(c.el, x-G.cr, y-G.cr, G.cr*2, G.cr*2); }
+  for (const [n] of floors) { const y = G.floors[n]; pct(floorBtns[n], G.fx, y-G.fh/2, G.fw, G.fh); pct(rings[n], G.rx-G.rr, y-G.rr, G.rr*2, G.rr*2); }
+  if (G.ext) { pct($('#extT'), 0, -G.ext, IW, G.ext); pct($('#extB'), 0, IH, IW, G.ext); }
+  stage.style.transformOrigin = G.origin;
+}
+place();
 const ledN = $('#ledN'), ledA = $('#ledA');
 function ride(n, name, sub, ring) {
   ring.classList.add('on'); setTimeout(() => ring.classList.remove('on'), 1100);
@@ -842,19 +930,28 @@ function toast(lead, text, copy = true) {
   toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 4200);
 }
 
-/* layout: cover on wide screens, pan sideways on tall ones */
+/* layout: on landscape screens the wide photo covers the screen. On phones and upright tablets the upright photo spans the full width,
+   its ceiling and floor carried on to the top and bottom edges, so the screen is filled and nothing on the cabin is cut off.
+   Phones held sideways fill the screen like a desktop. */
 const hint = $('#hint');
 function layout() {
-  const vw = innerWidth, vh = innerHeight, portrait = vw/vh < 1.1;
+  const vw = innerWidth, vh = innerHeight, portrait = vw/vh < 1.1, tall = vw/vh < .9, fit = portrait;
+  const g = tall ? GEOS.tall : GEOS.wide;
+  if (g !== G) { G = g; IW = g.IW; IH = g.IH; place(); }
+  document.body.classList.toggle('tall', tall);
   let w, h;
-  if (portrait) { h = vh; w = vh*IW/IH; } else { w = Math.max(vw, vh*IW/IH); h = w*IH/IW; }
-  Object.assign(stage.style, {width: w+'px', height: h+'px', left: portrait ? 0 : (vw-w)/2+'px', top: portrait ? 0 : (vh-h)/2+'px'});
+  if (tall) { w = Math.max(vw, vh*IW/(IH + 2*G.ext)); h = w*IH/IW; }
+  else if (fit) { w = Math.min(vw, vh*IW/IH); h = w*IH/IW; }
+  else { w = Math.max(vw, vh*IW/IH); h = w*IH/IW; }
+  Object.assign(stage.style, {width: w+'px', height: h+'px', left: (vw-w)/2+'px', top: (vh-h)/2+'px'});
   stage.style.setProperty('--k', w/IW);
-  view.classList.toggle('pan', portrait); document.body.classList.toggle('pan', portrait);
-  if (portrait && !layout.done) { view.scrollLeft = Math.max(0, w*(830/IW) - vw/2); hint.hidden = false; setTimeout(() => view.addEventListener('scroll', () => { hint.style.opacity = 0; }, {passive: true, once: true}), 400); }
+  view.classList.remove('pan'); document.body.classList.toggle('pan', portrait);
+  hint.hidden = true;
   layout.done = true;
 }
 const ro = new ResizeObserver(layout); ro.observe(document.documentElement);
+addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 120));
+if (window.visualViewport) visualViewport.addEventListener('resize', layout);
 
 /* the pickup */
 let busy = false, carry = null, lastFocus = null;
@@ -1511,8 +1608,9 @@ function fillPage(v) {
     }
     pg.append(grid);
   } else if (v === 'about') {
-    pg.append(el('h2', '', 'About'), el('p', 'lead', "I'm Nikhil Krishna, an industrial and product designer. I work across objects, spaces, furniture and digital products."),
-      el('h4', '', 'How I work'), el('p', '', 'Sketch, foam and CAD side by side, with people and their habits at the start of every project.'),
+    pg.append(el('h2', '', 'About'), el('p', 'lead', "I'm a Product Designer with a strong interest in industrial design, furniture, and the development of physical products."),
+      el('h4', '', 'How I work'), el('p', '', 'My approach to design revolves around understanding how things work, exploring materials, and finding the right balance between form, function, and aesthetics.'),
+      el('h4', '', 'What drives me'), el('p', '', "I'm driven by curiosity, experimentation, and the opportunity to create objects that are both purposeful and visually distinctive."),
       el('h4', '', 'What I am looking for'), el('p', '', 'Product design roles where research, form and the finished thing all matter.'));
     const b = el('button', 'go', 'Read my resume'); b.addEventListener('click', () => { closePanel(true); setTimeout(() => { if (!busy) { busy = true; lastFocus = document.activeElement; showSheet(true); } }, 350); });
     pg.append(el('div', 'gap'), b, el('p', 'smp', 'Sample text — replace with your own.'));
@@ -1658,7 +1756,7 @@ function fillScene(n) {
     btn('Take my resume', () => { if (!busy && !dlg.classList.contains('open')) openResume(); });
     btn('Go to 02 · Object Archive', () => rideTo(2), true);
   } else {
-    $('#fsNote').textContent = 'This floor is still being set up. The work is waiting on 02.';
+    $('#fsNote').textContent = 'Process stories are being prepared for this floor. The finished work is on display on 02.';
     btn('Go to 02 · Object Archive', () => rideTo(2));
   }
 }
@@ -2043,6 +2141,12 @@ const FO_SPREADS = [];
       <ul class="fo-notes"><li>Exposed timber is finished in a 0% VOC hard-wax oil from Belgium.</li><li>Every piece stands on nylon plinth buffers.</li><li>Dimensions in millimetres unless stated; drawings are followed, never scaled.</li></ul>
       <p class="fo-end">Drawings by Nikhil Krishna<br>for Saddles Studio</p></div>`);
 
+})();
+/* the 3D book (pages that bend as they turn) is heavy, so it is only built the first time it is opened on a wide screen */
+let mbLeaves = [], mbCastL = null, mbCastR = null, mb3D = false;
+function mbBuild3D() {
+  if (mb3D) return; mb3D = true;
+  const S = FO_SPREADS;
   const L = S.map(x => x.l), Rr = S.map(x => x.r), MBP = S.length - 1;
   let h = `<div class="bk-page bk-l">${L[0]}</div><div class="bk-page bk-r">${Rr[MBP]}</div>`;
   const Ns = 12, pw = MB_W/2, sw = pw/Ns;
@@ -2053,15 +2157,36 @@ const FO_SPREADS = [];
   }
   h += `<div class="bk-cast l"></div><div class="bk-cast r"></div>`;
   mbBook.querySelector('.bk-pages').innerHTML = h;
-})();
+  mbLeaves = [...mbBook.querySelectorAll('.bk-leaf')]; mbCastL = mbBook.querySelector('.bk-cast.l'); mbCastR = mbBook.querySelector('.bk-cast.r'); mbLT.length = 0;
+}
+/* phones and upright tablets: one page at a time, sliding across with a slight turn. Light enough for any phone. */
+const mbFlat = document.createElement('div'); mbFlat.className = 'mb-flat'; mbBook.after(mbFlat);
+let mbFlatPages = null;
+function mbBuildFlat() {
+  if (mbFlatPages) return;
+  mbFlat.innerHTML = FO_SPREADS.map(s => `<div class="fl-pg bk-l">${s.l}</div><div class="fl-pg bk-r">${s.r}</div>`).join('');
+  mbFlatPages = [...mbFlat.children];
+}
+function mbFlatDraw(q, vw, vh, e2) {
+  const PW = MB_W/2, k = Math.min(vw*.9/PW, (vh - 150)/MB_H), x = (vw - PW*k)/2, y = (vh - MB_H*k)/2 - 6 + (1 - e2)*60;
+  mbFlat.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(4)})`; mbFlat.style.opacity = e2.toFixed(3);
+  mbFlatPages.forEach((pg, i) => {
+    const d = i - q, a = Math.abs(d);
+    if (a > 1.5) { if (pg.style.display !== 'none') pg.style.display = 'none'; return; }
+    pg.style.display = '';
+    pg.style.transform = `translateX(${(d*(PW + 48)).toFixed(1)}px) rotateY(${(-clamp(d, -1, 1)*20).toFixed(2)}deg) scale(${(1 - Math.min(a, 1)*.08).toFixed(3)})`;
+    pg.style.opacity = (1 - Math.min(a, 1)*.6).toFixed(3); pg.style.zIndex = String(10 - Math.round(a*4));
+  });
+}
+
 const MB_P = FO_SPREADS.length - 1;
 /* fetch the folio's pictures once the walk reaches the podium, so they are ready when it opens */
 let foWarm = false;
-function foPreload() { if (foWarm) return; foWarm = true; new Set([...mbBook.querySelectorAll('img')].map(i => i.getAttribute('src'))).forEach(src => { const im = new Image(); im.src = src; }); }
+function foPreload() { if (foWarm) return; foWarm = true; const set = new Set(); FO_SPREADS.forEach(s => (s.l + s.r).replace(/src="([^"]+)"/g, (m, u) => set.add(u))); set.forEach(src => { const im = new Image(); im.decoding = 'async'; im.src = src; }); }
 
-const mbLeaves = [...mbBook.querySelectorAll('.bk-leaf')], mbCastL = mbBook.querySelector('.bk-cast.l'), mbCastR = mbBook.querySelector('.bk-cast.r');
 const mbPortrait = () => innerWidth < innerHeight*.9;
 function mbPages(f) {
+  if (!mbCastL) return;
   let cl = 0, cr = 0, wl = 0, wr = 0;
   mbLeaves.forEach((lf, k) => {
     const t = clamp(f - k);
@@ -2149,17 +2274,40 @@ addEventListener('keydown', e => {
   else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); mbStep(-1); }
   else if (e.key === 'Escape') mbHide(false);
 }, true);
-let mbTY = null;
-mbEl.addEventListener('touchstart', e => { mbTY = [e.touches[0].clientX, e.touches[0].clientY]; }, {passive: true});
+/* on a touch screen the page follows the whole swipe and turns when the finger lifts, so uneven touch timing on a phone
+   can never snap a half-turned page back. A short tap on the right or left of the book turns one page too. */
+let mbT0 = null;
+mbEl.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || !MB.open) { mbT0 = null; return; }
+  clearTimeout(mbIdle); mbIdle = 0;
+  mbT0 = {x: e.touches[0].clientX, y: e.touches[0].clientY, q: Math.round(MB.qt), d: 0, axis: null, at: performance.now(), btn: !!(e.target.closest && e.target.closest('button,a'))};
+}, {passive: true});
 addEventListener('touchmove', e => {
   if (!MB.open && MB.t < .02) return; e.preventDefault(); e.stopImmediatePropagation();
-  if (!MB.open) return;
-  if (!mbTY) return;
-  const x = e.touches[0].clientX, y = e.touches[0].clientY, dx = mbTY[0] - x, dy = mbTY[1] - y;
-  mbTY = [x, y];
-  mbScrub((Math.abs(dx) > Math.abs(dy) ? dx/innerWidth : dy/innerHeight)*1.4);
+  if (!MB.open || !mbT0 || MB.t < .6) return;
+  const dx = mbT0.x - e.touches[0].clientX, dy = mbT0.y - e.touches[0].clientY;
+  if (!mbT0.axis && Math.hypot(dx, dy) > 8) mbT0.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+  if (!mbT0.axis) return;
+  mbT0.d = clamp((mbT0.axis === 'x' ? dx/innerWidth : dy/innerHeight)*1.6, -1, 1);
+  MB.qt = clamp(mbT0.q + mbT0.d, 0, mbQmax()); mbUI();
 }, {passive: false, capture: true});
-mbEl.addEventListener('touchend', () => { mbTY = null; }, {passive: true});
+addEventListener('touchend', e => {
+  if (!mbT0) return;
+  const s = mbT0; mbT0 = null;
+  if (!MB.open || MB.t < .6) return;
+  const max = mbQmax();
+  if (!s.axis) {                                   /* a tap: right side turns forward, left side back */
+    if (s.btn || performance.now() - s.at > 400) return;
+    const x = e.changedTouches[0].clientX;
+    if (x > innerWidth*.6) mbStep(1); else if (x < innerWidth*.4) mbStep(-1);
+    return;
+  }
+  if (s.d > .12) { if (s.q >= max) return mbHide(true); MB.qt = Math.min(max, s.q + 1); }
+  else if (s.d < -.12) { if (s.q <= 0) return mbHide(false); MB.qt = Math.max(0, s.q - 1); }
+  else MB.qt = s.q;
+  mbUI();
+}, {passive: true});
+addEventListener('touchcancel', () => { if (mbT0) { MB.qt = mbT0.q; mbT0 = null; mbUI(); } }, {passive: true});
 (function mbLoop() {
   const tgt = MB.open ? 1 : 0;
   if (tgt || MB.t > 0) {
@@ -2170,13 +2318,16 @@ mbEl.addEventListener('touchend', () => { mbTY = null; }, {passive: true});
     const vw = innerWidth, vh = innerHeight, port = mbPortrait();
     const o = ss(seg(MB.t, .3, .9)), e2 = ss(seg(MB.t, .45, 1));
     mbEl.classList.toggle('on', MB.t > .01); document.body.classList.toggle('folio-open', MB.t > .01); mbEl.style.setProperty('--o', o.toFixed(3));
-    const k = port ? Math.min(vw*.94/(MB_W/2), (vh - 140)/MB_H) : Math.min(vw*.88/MB_W, (vh - 150)/MB_H);
-    const k2 = k*(.9 + .1*e2);
-    const cx = port ? MB_W/4 + side*MB_W/2 : MB_W/2;
-    const x = vw/2 - cx*k2, y = (vh - MB_H*k2)/2 - 6 + (1 - e2)*60;
-    mbBook.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k2.toFixed(4)})`;
-    mbBook.style.opacity = e2.toFixed(3);
-    mbPages(f);
+    mbEl.classList.toggle('flat', port);
+    if (port) { mbBuildFlat(); mbFlatDraw(clamp(MB.q, 0, mbQmax()), vw, vh, e2); }
+    else {
+      mbBuild3D();
+      const k = Math.min(vw*.88/MB_W, (vh - 150)/MB_H), k2 = k*(.9 + .1*e2);
+      const x = vw/2 - MB_W/2*k2, y = (vh - MB_H*k2)/2 - 6 + (1 - e2)*60;
+      mbBook.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k2.toFixed(4)})`;
+      mbBook.style.opacity = e2.toFixed(3);
+      mbPages(f);
+    }
   } else if (mbEl.classList.contains('on')) { mbEl.classList.remove('on'); document.body.classList.remove('folio-open'); }
   requestAnimationFrame(mbLoop);
 })();
@@ -2299,7 +2450,10 @@ function coverFix(T, w, h, vw, vh) {
 const cssM = T => `matrix(${T.m[0]},${T.m[2]},${T.m[1]},${T.m[3]},${T.e},${T.f})`;
 sfx.page = () => { hiss(.34, 3400, 1300, .1, .7); hiss(.14, 1100, 700, .05, 1, .24); };
 /* build the book: a fixed left page, a fixed right page, and one turning leaf per project */
-(function daBuild() {
+/* the archive book is only built if its floor is ever opened */
+let daLeaves = [], daCastL = null, daCastR = null, daBuilt = false; const daLeafT = [];
+function daBuild() {
+  if (daBuilt) return; daBuilt = true;
   const P = DA.projects.length, esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const num = i => String(i).padStart(2, '0');
   const textPage = (pr, i) => `<div class="bp-in"><div class="bp-k">${num(i)}</div><h3>${esc(pr.title)}</h3><i class="bp-rule"></i><div class="bp-m">${esc(pr.meta)}</div><p>${esc(pr.text)}</p></div>`;
@@ -2318,9 +2472,8 @@ sfx.page = () => { hiss(.34, 3400, 1300, .1, .7); hiss(.14, 1100, 700, .05, 1, .
   }
   h += `<div class="bk-cast l"></div><div class="bk-cast r"></div>`;
   daBook.querySelector('.bk-pages').innerHTML = h;
-})();
-const daLeaves = [...daBook.querySelectorAll('.bk-leaf')];
-const daCastL = daBook.querySelector('.bk-cast.l'), daCastR = daBook.querySelector('.bk-cast.r'), daLeafT = [];
+  daLeaves = [...daBook.querySelectorAll('.bk-leaf')]; daCastL = daBook.querySelector('.bk-cast.l'); daCastR = daBook.querySelector('.bk-cast.r');
+}
 const daSm = x => x*x*(3 - 2*x);
 /* turn a leaf like paper: the free edge leads and the spine follows, so the sheet lifts, arcs over and settles.
    Every strip gets its own light: it darkens as it tilts away and catches a soft highlight along the bend. */
@@ -2338,6 +2491,7 @@ function daLeaf(lf, t) {
   }
 }
 function daPages(f) {
+  if (!daCastL) return;
   const P = DA.projects.length;
   let cl = 0, cr = 0, wl = 0, wr = 0;
   daLeaves.forEach((lf, k) => {
@@ -2377,7 +2531,7 @@ const cr = (p0, p1, p2, p3, t) => .5*((2*p1) + (-p0 + p2)*t + (2*p0 - 5*p1 + 4*p
 function daRender() {
   const p = Math.min(1, DA.p), vw = innerWidth, vh = innerHeight;
   if (DA.p <= 0) { if (DA.on) { DA.on = false; daEl.classList.remove('on'); } return; }
-  if (!DA.on) { DA.on = true; daEl.classList.add('on'); daLoad(); }
+  if (!DA.on) { DA.on = true; daEl.classList.add('on'); daBuild(); daLoad(); }
   /* out of the doorway: the room grows from exactly where the doors frame it */
   const dr = doorway.getBoundingClientRect(), o = easeS(seg(p, 0, .12));
   daEl.style.clipPath = o >= 1 ? 'none' : `inset(${(dr.top*(1-o)).toFixed(1)}px ${((vw - dr.right)*(1-o)).toFixed(1)}px ${((vh - dr.bottom)*(1-o)).toFixed(1)}px ${(dr.left*(1-o)).toFixed(1)}px)`;
@@ -2650,5 +2804,6 @@ card.addEventListener('pointerenter', () => touched = true);
 setTimeout(() => { if (!touched && !reduce) card.classList.add('nudge'); }, 4000);
 }
 </script>
+<script>window.__appReady && window.__appReady();</script>
 </body>
 </html>
