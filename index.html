@@ -366,6 +366,42 @@ body.pan-open .px{opacity:1;pointer-events:auto}
 .shint span::after{content:'';position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--hot);animation:wheel 1.4s ease-in-out infinite}
 @keyframes wheel{0%{translate:0 0;opacity:1}80%{translate:0 12px;opacity:0}100%{opacity:0}}
 body.pan .shint{bottom:76px}
+/* ===== compact screens (phones, tablets upright, short landscape phones) =====
+   The lift's own panel sits off to the side on a tall screen, so its controls also live in a dock at the
+   bottom: the four floors, the current one lit, and a menu for the resume, the about sheet and contact. */
+.dock{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));z-index:14;translate:-50% 16px;opacity:0;pointer-events:none;display:flex;align-items:center;gap:4px;padding:5px;border-radius:20px;background:rgba(27,15,8,.86);border:1px solid #ff7a2a55;box-shadow:0 14px 34px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .35s,translate .35s}
+.dock.on{opacity:1;pointer-events:auto;translate:-50% 0}
+.dock button,.dk-menu a{-webkit-tap-highlight-color:transparent}
+.dk-f{width:56px;height:52px;border:0;border-radius:15px;background:transparent;color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:background .2s,transform .15s}
+.dk-f b{font:15px/1 'Archivo Black',sans-serif;letter-spacing:.02em}
+.dk-f span{font:600 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e8cfae;opacity:.8}
+.dk-f:active,.dk-m:active{transform:scale(.94)}
+.dk-f.here{background:#ff7a2a;color:#1b0f08}.dk-f.here span{color:#1b0f08;opacity:.75}
+.dk-sep{width:1px;height:30px;background:#ff7a2a40;margin:0 4px}
+.dk-m{width:52px;height:52px;border:0;border-radius:15px;background:rgba(243,236,225,.1);color:var(--paper);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .15s}
+.dk-m svg{width:22px;height:22px}
+.dk-m[aria-expanded=true]{background:var(--paper);color:#1b0f08}
+.dk-menu{position:absolute;right:0;bottom:calc(100% + 10px);min-width:230px;padding:6px;border-radius:18px;background:rgba(27,15,8,.94);border:1px solid #ff7a2a55;box-shadow:0 18px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;opacity:0;translate:0 8px;pointer-events:none;transition:opacity .25s,translate .25s}
+.dk-menu.on{opacity:1;translate:0 0;pointer-events:auto}
+.dk-menu a,.dk-menu button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--paper);font:600 15px/1.1 Archivo,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
+.dk-menu a:active,.dk-menu button:active{background:rgba(255,122,42,.2)}
+.dk-menu em{font-style:normal;font-weight:500;font-size:12px;color:#e8cfae;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.dk-menu hr{width:100%;height:1px;margin:4px 0;border:0;background:#ff7a2a30}
+.dock .dk-f:focus-visible,.dock .dk-m:focus-visible,.dk-menu a:focus-visible,.dk-menu button:focus-visible{outline:2px solid #ff7a2a;outline-offset:2px}
+@media (hover:hover){.dk-f:hover{background:rgba(243,236,225,.1)}.dk-f.here:hover{background:#ff7a2a}.dk-menu a:hover,.dk-menu button:hover{background:rgba(255,122,42,.16)}}
+body.dock-on .shint{bottom:calc(96px + env(safe-area-inset-bottom))}
+body.dock-on .hint{bottom:calc(178px + env(safe-area-inset-bottom))}
+@media(max-height:560px){.shint span{display:none}body.dock-on .shint{bottom:calc(84px + env(safe-area-inset-bottom))}.shint{font-size:13px}}
+/* the lift's own floor panel and contact buttons stay, but the dock does the work on small screens */
+/* sheets become full-screen on phones; the sound button steps aside while a sheet is open */
+body:has(.dlg.open) .snd{opacity:0;pointer-events:none}
+@media(max-width:640px){
+  .dlg{padding:0}
+  .sheet{width:100%;max-height:100svh;height:100svh;border-radius:0}
+  .sheet .x{margin:max(10px,env(safe-area-inset-top)) 10px -54px 0}
+  .rhead{padding-top:56px}
+}
+@media(max-width:400px){.dk-f{width:50px}.dk-m{width:48px}}
 </style>
 
 <div class="gal" id="gal" aria-label="Exhibition room"><div class="vig"></div></div>
@@ -588,6 +624,20 @@ body.pan .shint{bottom:76px}
 </section>
 
 <div class="hint" id="hint" hidden>← Swipe to look around the lift →</div>
+<nav class="dock" id="dock" aria-label="Floors and contact">
+  <button class="dk-f" data-n="4" aria-label="Go to floor 04, The Workshop"><b>04</b><span>Work</span></button>
+  <button class="dk-f" data-n="3" aria-label="Go to floor 03, The Playground"><b>03</b><span>Play</span></button>
+  <button class="dk-f" data-n="2" aria-label="Go to floor 02, Object Archive"><b>02</b><span>Archive</span></button>
+  <button class="dk-f" data-n="1" aria-label="Go to floor 01, the Lobby"><b>01</b><span>Lobby</span></button>
+  <i class="dk-sep" aria-hidden="true"></i>
+  <button class="dk-m" id="dkMore" aria-expanded="false" aria-controls="dkMenu" aria-label="Resume, about and contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button>
+  <div class="dk-menu" id="dkMenu">
+    <button type="button" data-a="resume">Resume<em>Read it</em></button>
+    <button type="button" data-a="about">About me<em>Who I am</em></button>
+    <hr>
+    <a data-c="phone"></a><a data-c="email"></a><a data-c="linkedin" target="_blank" rel="noopener"></a>
+  </div>
+</nav>
 
 <template id="handTpl">
 <svg class="hand" viewBox="0 0 200 360" aria-hidden="true">
@@ -749,6 +799,13 @@ document.querySelectorAll('[data-c]').forEach(a => {
   const c = contacts.find(c => c.k === a.dataset.c); a.href = c.href; if (c.k !== 'linkedin') a.textContent = c.show;
 });
 if (CONFIG.resumePdf) { $('#pdf').href = CONFIG.resumePdf; $('#pdf').hidden = false; }
+/* buttons say what they do; the dock's menu shows the detail beside it */
+document.querySelectorAll('.abtn[data-c="email"]').forEach(a => a.textContent = 'Email me');
+document.querySelectorAll('.abtn[data-c="phone"]').forEach(a => a.textContent = 'Call ' + CONFIG.phone);
+document.querySelectorAll('.dk-menu [data-c]').forEach(a => {
+  const k = a.dataset.c, lab = {phone: 'Call', email: 'Email', linkedin: 'LinkedIn'}[k], det = k === 'linkedin' ? 'Profile ↗' : contacts.find(c => c.k === k).show;
+  a.textContent = ''; a.append(lab); const em = document.createElement('em'); em.textContent = det; a.append(em);
+});
 
 /* floor buttons */
 const rings = {};
@@ -794,7 +851,7 @@ function layout() {
   Object.assign(stage.style, {width: w+'px', height: h+'px', left: portrait ? 0 : (vw-w)/2+'px', top: portrait ? 0 : (vh-h)/2+'px'});
   stage.style.setProperty('--k', w/IW);
   view.classList.toggle('pan', portrait); document.body.classList.toggle('pan', portrait);
-  if (portrait && !layout.done) { view.scrollLeft = w*0.08; hint.hidden = false; setTimeout(() => view.addEventListener('scroll', () => { hint.style.opacity = 0; }, {passive: true, once: true}), 400); }
+  if (portrait && !layout.done) { view.scrollLeft = Math.max(0, w*(830/IW) - vw/2); hint.hidden = false; setTimeout(() => view.addEventListener('scroll', () => { hint.style.opacity = 0; }, {passive: true, once: true}), 400); }
   layout.done = true;
 }
 const ro = new ResizeObserver(layout); ro.observe(document.documentElement);
@@ -1856,8 +1913,39 @@ async function pgExit() {
   pgT = 0;
 }
 
+/* ===== the dock: floors and contact on phones and tablets ===== */
+const dock = $('#dock'), dkMore = $('#dkMore'), dkMenu = $('#dkMenu');
+const compact = () => innerWidth/innerHeight < 1.1 || innerHeight < 560;
+const dkMenuSet = on => { dkMenu.classList.toggle('on', on); dkMore.setAttribute('aria-expanded', on); };
+dock.querySelectorAll('.dk-f').forEach(b => b.addEventListener('click', () => {
+  dkMenuSet(false);
+  const f = document.querySelector(`.hs.floor[aria-label^="Floor ${b.dataset.n}:"]`); if (f) f.click();
+}));
+dkMore.addEventListener('click', e => { e.stopPropagation(); dkMenuSet(!dkMenu.classList.contains('on')); });
+dkMenu.addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  dkMenuSet(false);
+  if (a.dataset.a === 'resume') $('#card').click(); else stk.click();
+});
+addEventListener('click', e => { if (!dock.contains(e.target)) dkMenuSet(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && dkMenu.classList.contains('on')) { dkMenuSet(false); dkMore.focus(); } });
+setInterval(() => {
+  const shut = BM.on ? BM.open < .4 : pOpen < .4;
+  const on = compact() && !viewHidden && shut && !dlg.classList.contains('open') && !adlg.classList.contains('open');
+  dock.classList.toggle('on', on); document.body.classList.toggle('dock-on', on);
+  if (!on) dkMenuSet(false);
+  const n = parseInt((ledN.textContent.match(/\d+/) || ['0'])[0], 10);
+  if (!shut || performance.now() > 9000) hint.style.opacity = 0;      /* the look-around tip is for the first moments in the lift only */
+  dock.querySelectorAll('.dk-f').forEach(b => { const here = +b.dataset.n === n; b.classList.toggle('here', here); b.toggleAttribute('aria-current', here); });
+}, 150);
+
 /* 02 · at the end of the walkway, one more scroll walks you back into the lift */
 const galHint = $('#galHint');
+/* on touch screens, the hints talk about swiping */
+const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
+const say = t => TOUCH ? t.replace(/^Scroll/, 'Swipe up').replace(/Keep scrolling/, 'Keep swiping').replace(/ scroll to/, ' swipe to') : t;
+for (const id of ['shint', 'pgHint', 'daHint']) { const el = $('#' + id); if (el) for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) n.textContent = say(n.textContent); }
+{ const dc = $('#daCap'); if (dc && dc.lastChild && dc.lastChild.nodeType === 3) dc.lastChild.textContent = say(dc.lastChild.textContent); }
 let backBusy = false, galLast = 0, galTY = null;
 const galAtEnd = () => !BM.on && !backBusy && scrollY/innerHeight >= endU() - .03 && pOpenIdx < 0 && !pageOpen && !dlg.classList.contains('open') && !MB.open && MB.t < .02;
 async function museumToLift() {
@@ -1880,7 +1968,7 @@ addEventListener('touchmove', e => { if (galTY != null && galTY - e.touches[0].c
 addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e.key) && galAtEnd()) { e.preventDefault(); MB.seen ? museumToLift() : mbShow(); } });
 setInterval(() => {
   const end = galAtEnd();
-  galHint.textContent = MB.seen ? 'Keep scrolling to head back to the lift' : 'Scroll to open the folio';
+  galHint.textContent = say(MB.seen ? 'Keep scrolling to head back to the lift' : 'Scroll to open the folio');
   galHint.classList.toggle('on', end && MB.seen); mbOpenBtn.classList.toggle('on', end);
   if (end || scrollY/innerHeight > endU() - 1.2) foPreload();
 }, 200);
