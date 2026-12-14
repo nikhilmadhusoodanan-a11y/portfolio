@@ -298,6 +298,10 @@ body.modal .gal{filter:brightness(.4) blur(3px)}
 .pill.hide,body.pan-open .pill{opacity:0;pointer-events:none;transform:translateY(10px)}
 .hero{position:fixed;left:18px;bottom:18px;z-index:9;width:min(440px,calc(100vw - 36px));padding:26px 26px 24px;border-radius:4px;background:rgba(243,236,225,.97);color:#231d17;box-shadow:0 14px 40px rgba(60,40,20,.16);transform:translateY(16px)}
 .hero{display:none!important}
+.abtns{display:flex;flex-direction:column;gap:8px}
+.abtn{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:99px;color:inherit;text-decoration:none;font:500 14px/1.2 'Inter Tight',Archivo,sans-serif;overflow-wrap:anywhere;transition:background .25s,color .25s,transform .2s}
+.abtn:hover{background:#1c1915;color:#f3ece1}.abtn:active{transform:scale(.97)}
+.abtn:focus-visible{outline:2px solid #c8682c;outline-offset:3px}
 .hero h1{margin:0 0 12px;font:500 clamp(28px,3.2vw,38px)/1.08 'Inter Tight',Archivo,sans-serif;letter-spacing:-.015em}
 .hero p{margin:0 0 20px;font:16px/1.45 'Inter Tight',Archivo,sans-serif;color:#3a3129}
 .hero button{min-height:46px;padding:0 20px;border:0;border-radius:3px;background:#1c1915;color:#f3ece1;font:500 15px/1 'Inter Tight',Archivo,sans-serif;cursor:pointer}
@@ -482,6 +486,7 @@ body.pan .shint{bottom:76px}
         <section><h3>Where I work</h3><ul class="chips"><li>Design</li><li>Technology</li><li>Strategy</li></ul></section>
         <section><h3>From → to</h3><ul class="chips"><li>Physical products</li><li>Digital platforms</li></ul></section>
         <section><h3>How I work</h3><ul class="chips"><li>Curiosity</li><li>Experimentation</li><li>Detail</li></ul></section>
+        <section><h3>Get in touch</h3><div class="abtns"><a class="abtn" data-c="phone"></a><a class="abtn" data-c="email"></a><a class="abtn" data-c="linkedin" target="_blank" rel="noopener">LinkedIn ↗</a></div></section>
       </aside>
     </div>
   </article>
@@ -1804,8 +1809,23 @@ function pgScrub(dv) {
     if (pgLock) return;
     pgLock = true; leaveScene(); return;
   }
+  if (pgT >= pgMax() && PG.p > pgMax() - .02 && dv > 0) {  /* after the last photograph: a fresh scroll down takes you back to the lift */
+    if (pgLock) return;
+    pgLock = true; pgFinish(); return;
+  }
   pgT = clamp(pgT + dv, 0, pgMax());
-  if (pgT <= 0) pgLock = true;                              /* reaching the doors needs a fresh scroll to leave */
+  if (pgT <= 0 || pgT >= pgMax()) pgLock = true;            /* reaching the doors, or the last photograph, needs a fresh scroll to leave */
+}
+/* step back from the viewfinder in one cut, then the doors close and you are in the car again */
+async function pgFinish() {
+  if (PG.leaving) return;
+  PG.leaving = true; PG.busy = true;
+  await tween(v => cut.style.opacity = v, 0, 1, 420);
+  PG.p = pgT = 0; pgRender(); PG.busy = false;
+  await pause(140);
+  tween(v => cut.style.opacity = v, 1, 0, 560);
+  await leaveScene();
+  PG.leaving = false;
 }
 /* scroll speed: the zoom takes about three screens; each photograph about one */
 const pgRate = dir => (pgT > 1 || (pgT >= 1 && dir > 0)) ? 1/0.95 : 1/3.2;
@@ -1825,6 +1845,7 @@ addEventListener('keydown', e => {
   const down = ['ArrowDown', 'PageDown', ' '].includes(e.key), up = ['ArrowUp', 'PageUp'].includes(e.key);
   if (!down && !up) return;
   e.preventDefault(); pgLock = false; pgLast = performance.now();
+  if (down && Math.round(pgT) >= pgMax() && PG.p > pgMax() - .02) { pgFinish(); return; }
   if (pgT >= 1 && !(up && pgT <= 1)) pgT = clamp(Math.round(pgT) + (down ? 1 : -1), 1, pgMax());
   else pgScrub(down ? .2 : -.2);
 });
